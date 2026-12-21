@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button id="mobileMenuBtn" class="btn-ai-outline btn-sm mobile-menu-btn"><i data-lucide="menu"></i></button>
+          <div>
+            <h4 class="fw-bold mb-0">Organizer Profile &amp; Verification</h4>
+            <div class="small text-muted-custom">Manage verified identity, contact changes via OTP, and security logs</div>
+          </div>
+        </div>
+        <span id="profVerifyBadge" class="status-pill status-Pending">Pending</span>
+      </div>
+
+      <div class="dashboard-bottom-grid mb-4">
+        <div class="glass-card p-4">
+          <h5 class="fw-bold mb-3">Account Information</h5>
+          <form id="profileForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="profName" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Verified Email Address</label>
+                <input type="email" id="profEmail" class="form-control" disabled />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Organization / Institution</label>
+                <input type="text" id="profOrg" class="form-control" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Verified Mobile Number</label>
+                <input type="text" id="profPhone" class="form-control" disabled />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Role</label>
+                <input type="text" id="profRole" class="form-control" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">New Password (Optional, 8+ chars)</label>
+                <input type="password" id="profNewPass" class="form-control" placeholder="Leave blank to keep current" minlength="8" />
+              </div>
+            </div>
+            <button type="submit" class="btn-ai-primary mt-4">Save Profile Changes</button>
+          </form>
+        </div>
+
+        <div class="glass-card p-4">
+          <h5 class="fw-bold mb-3">Identity &amp; Verification Status</h5>
+          <div class="d-flex flex-column gap-2 mb-3">
+            <div class="p-3 rounded-3 d-flex justify-content-between" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+              <span>Email Verification</span>
+              <span id="emailVerStatus" class="badge-ai">—</span>
+            </div>
+            <div class="p-3 rounded-3 d-flex justify-content-between" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+              <span>Mobile SMS Verification</span>
+              <span id="phoneVerStatus" class="badge-ai">—</span>
+            </div>
+            <div class="p-3 rounded-3 d-flex justify-content-between" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+              <span>Member Since</span>
+              <strong id="profCreated">—</strong>
+            </div>
+          </div>
+          <p class="small text-muted-custom mb-0">
+            Email and mobile updates enforce OTP verification via Supabase Auth before saving. Passwords are hashed and scoped per verified user.
+          </p>
+        </div>
+      </div>
+
+      <div class="dashboard-bottom-grid mb-4">
+        <div class="glass-card p-4">
+          <h5 class="fw-bold mb-3">Change Email (Requires Email OTP)</h5>
+          <div class="mb-2">
+            <label class="form-label">New Email Address</label>
+            <div class="d-flex gap-2">
+              <input type="email" id="newEmailInput" class="form-control" placeholder="new.email@domain.com" />
+              <button type="button" class="btn-ai-outline" onclick="initiateEmailChange()">Send OTP</button>
+            </div>
+          </div>
+          <div id="emailChangeVerifyBox" class="d-none mt-3">
+            <label class="form-label">Enter New Email OTP</label>
+            <div class="d-flex gap-2">
+              <input type="text" id="newEmailOtp" class="form-control" placeholder="Enter Email OTP" />
+              <button type="button" class="btn-ai-primary" onclick="verifyEmailChange()">Verify &amp; Update</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card p-4">
+          <h5 class="fw-bold mb-3">Change Mobile Number (Requires SMS OTP)</h5>
+          <div class="mb-2">
+            <label class="form-label">New Mobile Number</label>
+            <div class="d-flex gap-2">
+              <input type="tel" id="newPhoneInput" class="form-control" placeholder="+919876543210" />
+              <button type="button" class="btn-ai-outline" onclick="initiateMobileChange()">Send SMS OTP</button>
+            </div>
+          </div>
+          <div id="phoneChangeVerifyBox" class="d-none mt-3">
+            <label class="form-label">Enter New Mobile SMS OTP</label>
+            <div class="d-flex gap-2">
+              <input type="text" id="newPhoneOtp" class="form-control" placeholder="Enter SMS OTP" />
+              <button type="button" class="btn-ai-primary" onclick="verifyMobileChange()">Verify &amp; Update</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card p-4">
+        <h5 class="fw-bold mb-3">Recent Security Audit Log</h5>
+        <div id="auditLogBox" class="small text-muted-custom">Loading security events...</div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script>
+    async function loadAuditLogs() {
+      try {
+        const res = await apiFetch("/api/auth/audit-logs");
+        const box = document.getElementById("auditLogBox");
+        if (!res.audit_logs.length) {
+          box.textContent = "No security events recorded yet.";
+          return;
+        }
+        box.innerHTML = `<div class="table-responsive"><table class="table-dark-glass"><thead><tr><th>Action</th><th>Channel</th><th>Target</th><th>Status</th><th>Time</th></tr></thead><tbody>` +
+          res.audit_logs.map((l) => `<tr><td>${escapeHtml(l.action)}</td><td>${escapeHtml(l.channel || "—")}</td><td>${escapeHtml(l.target_masked || "—")}</td><td>${escapeHtml(l.status)}</td><td>${formatDateTime(l.created_at)}</td></tr>`).join("") +
+          `</tbody></table></div>`;
+      } catch (_) {}
+    }
+
+    function renderProfileUser(user) {
+      document.getElementById("profName").value = user.full_name || "";
+      document.getElementById("profEmail").value = user.email || "";
+      document.getElementById("profOrg").value = user.organization || "";
+      document.getElementById("profPhone").value = user.phone || "";
+      document.getElementById("profRole").value = user.role || "";
+      document.getElementById("profCreated").textContent = formatDateTime(user.created_at);
+      document.getElementById("emailVerStatus").textContent = user.email_verified ? "Verified ✓" : "Pending";
+      document.getElementById("phoneVerStatus").textContent = user.phone_verified ? "Verified ✓" : "Pending";
+      const badge = document.getElementById("profVerifyBadge");
+      badge.textContent = user.account_status || "Verified";
+      badge.className = `status-pill ${user.is_verified ? "status-Completed" : "status-Pending"}`;
+    }
+
+    (async () => {
+      const user = await initAppShell("profile");
+      if (!user) return;
+      renderProfileUser(user);
+      await loadAuditLogs();
+    })();
+
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch("/api/auth/profile", {
+          method: "PUT",
+          body: JSON.stringify({
+            full_name: document.getElementById("profName").value.trim(),
+            organization: document.getElementById("profOrg").value.trim(),
+            role: document.getElementById("profRole").value.trim(),
+            new_password: document.getElementById("profNewPass").value,
+          }),
+        });
+        document.getElementById("profNewPass").value = "";
+        renderProfileUser(res.user);
+        showToast("Profile updated successfully!", "success");
+      } catch (err) {
+        showToast(err.message, "danger");
+      }
+    });
+
+    async function initiateEmailChange() {
+      try {
+        const res = await apiFetch("/api/auth/profile/email/initiate", {
+          method: "POST",
+          body: JSON.stringify({ new_email: document.getElementById("newEmailInput").value.trim() }),
+        });
+        document.getElementById("emailChangeVerifyBox").classList.remove("d-none");
+        showToast(res.message, "info");
+      } catch (err) {
+        showToast(err.message, "danger");
+      }
+    }
+
+    async function verifyEmailChange() {
+      try {
+        const res = await apiFetch("/api/auth/profile/email/verify", {
+          method: "POST",
+          body: JSON.stringify({
+            new_email: document.getElementById("newEmailInput").value.trim(),
+            otp: document.getElementById("newEmailOtp").value.trim(),
+          }),
+        });
+        renderProfileUser(res.user);
+        document.getElementById("emailChangeVerifyBox").classList.add("d-none");
+        await loadAuditLogs();
+        showToast(res.message, "success");
+      } catch (err) {
+        showToast(err.message, "danger");
+      }
+    }
+
+    async function initiateMobileChange() {
+      try {
+        const res = await apiFetch("/api/auth/profile/mobile/initiate", {
+          method: "POST",
+          body: JSON.stringify({ new_phone: document.getElementById("newPhoneInput").value.trim() }),
+        });
+        document.getElementById("phoneChangeVerifyBox").classList.remove("d-none");
+        showToast(res.message, "info");
+      } catch (err) {
+        showToast(err.message, "danger");
+      }
+    }
+
+    async function verifyMobileChange() {
+      try {
+        const res = await apiFetch("/api/auth/profile/mobile/verify", {
+          method: "POST",
+          body: JSON.stringify({
+            new_phone: document.getElementById("newPhoneInput").value.trim(),
+            otp: document.getElementById("newPhoneOtp").value.trim(),
+          }),
+        });
+        renderProfileUser(res.user);
+        document.getElementById("phoneChangeVerifyBox").classList.add("d-none");
+        await loadAuditLogs();
+        showToast(res.message, "success");
+      } catch (err) {
+        showToast(err.message, "danger");
+      }
+    }
+  </script>
+</body>
+</html>

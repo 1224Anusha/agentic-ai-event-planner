@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic AI Event Planner — Autonomous Multi-Agent Event Orchestration</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="ai-bg-canvas">
+    <div class="ai-orb ai-orb-1"></div>
+    <div class="ai-orb ai-orb-2"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg sticky-top py-3" style="background:#102747;border-bottom:1px solid rgba(255,255,255,0.12);z-index:100;">
+    <div class="container-fluid px-4 px-xl-5">
+      <a class="navbar-brand d-flex align-items-center gap-3 text-white fw-bold fs-5" href="/">
+        <span class="brand-icon-box"><i data-lucide="sparkles"></i></span>
+        <span>Agentic AI <span class="text-cyan">Event Planner</span></span>
+      </a>
+      <button class="navbar-toggler border-secondary text-white" type="button" data-bs-toggle="collapse" data-bs-target="#landingNav">
+        <i data-lucide="menu"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="landingNav">
+        <ul class="navbar-nav mx-auto gap-lg-4">
+          <li class="nav-item"><a class="nav-link text-light fw-medium" href="#agents">AI Agents</a></li>
+          <li class="nav-item"><a class="nav-link text-light fw-medium" href="#how-it-works">How It Works</a></li>
+          <li class="nav-item"><a class="nav-link text-light fw-medium" href="#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link text-light fw-medium" href="#categories">Event Categories</a></li>
+        </ul>
+        <div id="homeNavActions" class="d-flex gap-3 mt-3 mt-lg-0">
+          <a href="/dashboard" class="btn-ai-primary event-auth-guard" data-event-label="Dashboard">Dashboard <i data-lucide="layout-dashboard" style="width:18px;"></i></a>
+          <button id="homeLogoutBtn" type="button" class="btn-ai-outline d-none">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="position-relative py-5" style="z-index:1;">
+    <div class="container-fluid px-4 px-xl-5 py-lg-3">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="badge-cyan d-inline-flex align-items-center gap-2 mb-3">
+            <i data-lucide="cpu" style="width:16px;"></i> Multi-Agent Generative AI Platform
+          </span>
+          <h1 class="fw-bold lh-sm mb-3" style="font-size:clamp(34px, 3.6vw, 56px);">
+            <span class="gradient-text">AGENTIC AI</span><br />EVENT PLANNER
+          </h1>
+          <p class="text-muted-custom mb-4" style="font-size:17px;line-height:1.65;">
+            Autonomous multi-agent orchestration that transforms your event requirements into optimized budgets, resource matrices, tailored venue plans, schedules, and downloadable PDF proposals in seconds.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="/create-event" class="btn-ai-primary event-auth-guard" data-event-label="Event Planning Workspace">
+              <i data-lucide="rocket" style="width:18px;"></i> Start Planning Event
+            </a>
+            <a href="#categories" class="btn-ai-outline">
+              <i data-lucide="compass" style="width:18px;"></i> Explore Categories
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div id="heroRobotCard" class="img-overlay-card glass-card hero-robot-card" style="height:460px;">
+            <button type="button" id="toggleHero3DBtn" class="hero-3d-toggle-btn" title="Switch between Animated Robot Reference &amp; 3D Live Interactive Robot">
+              <i data-lucide="box" style="width:14px;height:14px;"></i> 3D Live Mode
+            </button>
+            <div id="heroRobotImageStage" class="hero-robot-stage">
+              <div class="hero-robot-frame">
+                <img src="/static/assets/images/hero-robot.jpg" alt="Agentic AI Event Planner Robot" />
+                <span class="hero-eye-glow hero-eye-left"></span>
+                <span class="hero-eye-glow hero-eye-right"></span>
+                <span class="hero-core-glow"></span>
+                <span class="hero-holo-scan"></span>
+              </div>
+            </div>
+            <div id="heroRobot3DStage" class="hero-robot-stage d-none"></div>
+            <div class="img-overlay-scrim" style="background:linear-gradient(180deg, rgba(4, 9, 27, 0) 0%, rgba(4, 9, 27, 0.04) 68%, rgba(4, 9, 27, 0.92) 80%, rgba(4, 9, 27, 0.98) 100%);">
+              <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                  <h4 class="mb-1 fw-bold" style="font-size:24px;">End-to-End Autonomous Planning</h4>
+                  <p class="text-muted-custom mb-0">Budget • Resources • Schedule • PDF Proposals</p>
+                </div>
+                <a href="/dashboard" class="btn-ai-primary btn-sm event-auth-guard" data-event-label="Dashboard Studio">Open Studio</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- AI Agent Overview -->
+  <section id="agents" class="py-5 position-relative reveal-on-scroll" data-robot-tip="Meet our Central Coordinator & 4 specialized AI agents!" style="z-index:1;">
+    <div class="container-fluid px-4 px-xl-5">
+      <div class="row align-items-center g-4 mb-4">
+        <div class="col-lg-6">
+          <div class="img-overlay-card glass-card" style="height:390px;">
+            <img src="/static/assets/images/ai-agents-network.png" alt="Futuristic Agentic AI Network" />
+            <div class="img-overlay-scrim">
+              <span class="badge-cyan mb-2 align-self-start">Collaborative Agent Mesh</span>
+              <h5 class="fw-bold mb-1">Central Coordinator + 4 Specialized Agents</h5>
+              <p class="small text-muted-custom mb-0">Real-time task decomposition, validation, and versioned re-planning.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <span class="badge-ai mb-2 d-inline-block">Multi-Agent Architecture</span>
+          <h2 class="fw-bold mb-3">Specialized AI Agents Working in Concert</h2>
+          <p class="text-muted-custom mb-3">
+            Unlike single-prompt chatbots, our Coordinator Agent decomposes complex event briefs into parallel domain subtasks and reconciles every output into one cohesive plan.
+          </p>
+          <div class="robot-companion-banner mb-3">
+            <div data-robot-slot data-robot-variant="compact" data-robot-width="68" data-robot-height="68"></div>
+            <div class="flex-grow-1">
+              <div class="fw-bold text-cyan" style="font-size:15px;">Interactive 3D AI Coordinator</div>
+              <div class="small text-muted-custom">Hover any specialized agent card below to watch real-time task coordination.</div>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="glass-card p-3 h-100">
+                <div class="d-flex align-items-center gap-2 mb-1 text-cyan fw-semibold"><i data-lucide="wallet" style="width:16px;"></i> Budget Agent</div>
+                <div class="small text-muted-custom">Category estimation, overrun alerts &amp; cost optimization.</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="glass-card p-3 h-100">
+                <div class="d-flex align-items-center gap-2 mb-1 text-purple fw-semibold"><i data-lucide="boxes" style="width:16px;"></i> Resource Agent</div>
+                <div class="small text-muted-custom">Calculates seating, AV gear, catering, staff &amp; security.</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="glass-card p-3 h-100">
+                <div class="d-flex align-items-center gap-2 mb-1 text-cyan fw-semibold"><i data-lucide="clock" style="width:16px;"></i> Schedule Agent</div>
+                <div class="small text-muted-custom">Builds chronological run-of-show and preparation milestones.</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="glass-card p-3 h-100">
+                <div class="d-flex align-items-center gap-2 mb-1 text-purple fw-semibold"><i data-lucide="file-text" style="width:16px;"></i> Proposal Agent</div>
+                <div class="small text-muted-custom">Synthesizes every plan into an executive report &amp; PDF pack.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" class="py-5 position-relative reveal-on-scroll" data-robot-tip="4 autonomous steps: Input → Coordinate → Generate PDF → Re-plan!" style="z-index:1;">
+    <div class="container-fluid px-4 px-xl-5">
+      <div class="text-center mb-4">
+        <span class="badge-cyan mb-2 d-inline-block">Autonomous Workflow</span>
+        <h2 class="fw-bold">How Agentic Planning Works</h2>
+      </div>
+      <div class="cards-grid-4">
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="brand-icon-box mb-3">1</div>
+          <h5 class="fw-bold">Capture Requirements</h5>
+          <p class="text-muted-custom mb-0">Submit event type, attendee count, date, duration, budget, and catering/AV/decor needs via our multi-step wizard.</p>
+        </div>
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="brand-icon-box mb-3">2</div>
+          <h5 class="fw-bold">Coordinator Dispatch</h5>
+          <p class="text-muted-custom mb-0">The Coordinator Agent analyzes constraints and dispatches structured tasks to Budget, Resource, Venue &amp; Schedule agents.</p>
+        </div>
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="brand-icon-box mb-3">3</div>
+          <h5 class="fw-bold">Proposal &amp; PDFs</h5>
+          <p class="text-muted-custom mb-0">The Generative AI Proposal Agent synthesizes every output into an executive proposal and ReportLab PDF reports.</p>
+        </div>
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="brand-icon-box mb-3">4</div>
+          <h5 class="fw-bold">Smart Re-Planning</h5>
+          <p class="text-muted-custom mb-0">Change budget, date, or headcount anytime—only impacted agents re-execute while full plan version history is preserved.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Event Categories Gallery -->
+  <section id="categories" class="py-5 position-relative reveal-on-scroll" data-robot-tip="Pick any event format for tailored AI budgeting, venues & schedules!" style="z-index:1;">
+    <div class="container-fluid px-4 px-xl-5">
+      <div class="text-center mb-4">
+        <span class="badge-ai mb-2 d-inline-block">Tailored Domain Intelligence</span>
+        <h2 class="fw-bold">Built for Every Event Format</h2>
+      </div>
+      <div class="cards-grid-3">
+        <a href="/category/college-fests" data-event-label="College Fests & Symposiums" class="img-overlay-card glass-card glass-card-hover category-card-link event-auth-guard" style="height:260px;">
+          <img src="/static/assets/images/college-fest.jpg" alt="College Fest and Graduation" />
+          <div class="img-overlay-scrim">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h5 class="fw-bold mb-0">College Fests &amp; Symposiums</h5>
+              <span class="badge-cyan">Plan →</span>
+            </div>
+            <span class="text-muted-custom">Auditoriums, hackathons, schedules &amp; student volunteers</span>
+          </div>
+        </a>
+        <a href="/category/corporate-summits" data-event-label="Corporate Summits & Seminars" class="img-overlay-card glass-card glass-card-hover category-card-link event-auth-guard" style="height:260px;">
+          <img src="/static/assets/images/corporate-seminar.jpg" alt="Corporate Conference" />
+          <div class="img-overlay-scrim">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h5 class="fw-bold mb-0">Corporate Summits &amp; Seminars</h5>
+              <span class="badge-cyan">Plan →</span>
+            </div>
+            <span class="text-muted-custom">Keynotes, AV staging, executive catering &amp; delegate schedules</span>
+          </div>
+        </a>
+        <a href="/category/weddings" data-event-label="Weddings & Receptions" class="img-overlay-card glass-card glass-card-hover category-card-link event-auth-guard" style="height:260px;">
+          <img src="/static/assets/images/wedding-stage.jpg" alt="Wedding Stage Decoration" />
+          <div class="img-overlay-scrim">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h5 class="fw-bold mb-0">Weddings &amp; Receptions</h5>
+              <span class="badge-cyan">Plan →</span>
+            </div>
+            <span class="text-muted-custom">Floral stage decor, banquet seating &amp; ceremony coordination</span>
+          </div>
+        </a>
+        <a href="/category/music-concerts" data-event-label="Live Music Concerts" class="img-overlay-card glass-card glass-card-hover category-card-link event-auth-guard" style="height:260px;">
+          <img src="/static/assets/images/music-concert.jpg" alt="Music Concert Lighting" />
+          <div class="img-overlay-scrim">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h5 class="fw-bold mb-0">Live Music Concerts</h5>
+              <span class="badge-cyan">Plan →</span>
+            </div>
+            <span class="text-muted-custom">Line-array sound, DMX lighting rigs, crowd marshals &amp; stage plans</span>
+          </div>
+        </a>
+        <a href="/category/birthday-galas" data-event-label="Birthday & Milestone Galas" class="img-overlay-card glass-card glass-card-hover category-card-link event-auth-guard" style="height:260px;">
+          <img src="/static/assets/images/birthday-party.jpg" alt="Modern Birthday Celebration" />
+          <div class="img-overlay-scrim">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h5 class="fw-bold mb-0">Birthday &amp; Milestone Galas</h5>
+              <span class="badge-cyan">Plan →</span>
+            </div>
+            <span class="text-muted-custom">Custom themes, catering buffets, photography &amp; entertainment</span>
+          </div>
+        </a>
+        <a href="/category/catering-decor-venues" data-event-label="Catering, Decor & Venues" class="img-overlay-card glass-card glass-card-hover category-card-link event-auth-guard" style="height:260px;">
+          <img src="/static/assets/images/catering-buffet.jpg" alt="Professional Event Catering" />
+          <div class="img-overlay-scrim">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h5 class="fw-bold mb-0">Catering, Decor &amp; Venues</h5>
+              <span class="badge-cyan">Plan →</span>
+            </div>
+            <span class="text-muted-custom">Full hospitality, floral design &amp; convention hall matching</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="py-5 position-relative reveal-on-scroll" data-robot-tip="Built with real-time budget guardrails, versioning & PDF export." style="z-index:1;">
+    <div class="container-fluid px-4 px-xl-5">
+      <div class="glass-card p-4 p-lg-5">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-5">
+            <span class="badge-cyan mb-2 d-inline-block">Production Capabilities</span>
+            <h2 class="fw-bold mb-3">Everything Needed for Complete Event Automation</h2>
+            <p class="text-muted-custom mb-4">
+              Backed by Flask REST APIs, SQLAlchemy ORM persistence, ReportLab PDF export, and dual Generative AI + deterministic fallback execution.
+            </p>
+            <a href="/dashboard" class="btn-ai-primary event-auth-guard" data-event-label="Planner Workspace">Launch Planner Workspace</a>
+          </div>
+          <div class="col-lg-7">
+            <div class="cards-grid-2">
+              <div class="p-4 rounded-3 glass-card-hover" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+                <i data-lucide="shield-check" class="text-cyan mb-2" style="width:26px;height:26px;"></i>
+                <h5 class="fw-bold">Budget Overrun Guard</h5>
+                <p class="text-muted-custom mb-0">Automatically flags deficits and provides actionable savings optimizations.</p>
+              </div>
+              <div class="p-4 rounded-3 glass-card-hover" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+                <i data-lucide="git-compare" class="text-purple mb-2" style="width:26px;height:26px;"></i>
+                <h5 class="fw-bold">Versioned Re-Planning</h5>
+                <p class="text-muted-custom mb-0">Compares previous vs updated plans side-by-side without overwriting history.</p>
+              </div>
+              <div class="p-4 rounded-3 glass-card-hover" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+                <i data-lucide="file-down" class="text-cyan mb-2" style="width:26px;height:26px;"></i>
+                <h5 class="fw-bold">Branded PDF Reports</h5>
+                <p class="text-muted-custom mb-0">Download proposals, budget analytics, resource lists, and complete event packs.</p>
+              </div>
+              <div class="p-4 rounded-3 glass-card-hover" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+                <i data-lucide="activity" class="text-purple mb-2" style="width:26px;height:26px;"></i>
+                <h5 class="fw-bold">Live Agent Monitoring</h5>
+                <p class="text-muted-custom mb-0">Inspect real backend execution statuses, latencies, and structured outputs.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-3 mt-4 position-relative" style="z-index:1;border-top:1px solid rgba(255,255,255,0.12);background:#102747;color:#FFFFFF;">
+    <div class="container-fluid px-4 px-xl-5 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="small">
+        <strong class="text-white">Agentic AI Event Planner</strong>
+      </div>
+      <a href="#" class="small" style="color:#22D3EE;">Back to Top ↑</a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/robot3d.js"></script>
+  <script src="/assets/js/auth_gate.js"></script>
+  <script>
+    lucide.createIcons();
+    (async () => {
+      const auth = await attachEventAuthGuards(".event-auth-guard");
+      const logoutBtn = document.getElementById("homeLogoutBtn");
+      const navActions = document.getElementById("homeNavActions");
+      if (auth.authenticated) {
+        logoutBtn.classList.remove("d-none");
+        logoutBtn.addEventListener("click", async () => {
+          try { await apiFetch("/api/auth/logout", { method: "POST" }); } catch (_) {}
+          window.location.href = "/login";
+        });
+      } else if (navActions) {
+        navActions.innerHTML = `
+          <a href="/login" class="btn-ai-outline">Login</a>
+          <a href="/register" class="btn-ai-primary">Register</a>
+        `;
+      }
+    })();
+  </script>
+</body>
+</html>

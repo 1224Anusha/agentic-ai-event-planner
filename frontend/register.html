@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register &amp; Verify — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <style>
+    .verify-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    @media (max-width: 576px) {
+      .verify-choice-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .verify-choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 1rem;
+      border-radius: 12px;
+      background: #F4F8FE;
+      border: 1px solid var(--border-glass);
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .verify-choice-btn:hover {
+      border-color: var(--secondary);
+      background: #EAF2FC;
+    }
+    .verify-choice-btn.active {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, #EFF6FF, #ECFEFF);
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.16);
+    }
+    .verify-choice-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6, 182, 212, 0.14);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .country-prefix {
+      background: #EAF2FC !important;
+      color: var(--header-navy) !important;
+      border: 1px solid var(--border-glass) !important;
+      font-weight: 600;
+    }
+    .otp-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+  </style>
+</head>
+<body class="d-flex align-items-center justify-content-center py-5">
+  <div class="ai-bg-canvas">
+    <div class="ai-orb ai-orb-1"></div>
+    <div class="ai-orb ai-orb-2"></div>
+  </div>
+
+  <div class="container position-relative" style="z-index:1;max-width:660px;">
+    <div class="text-center mb-4">
+      <a href="/" class="d-inline-flex align-items-center gap-2 fw-bold fs-4 mb-2" style="color:var(--header-navy);">
+        <span class="brand-icon-box"><i data-lucide="sparkles"></i></span>
+        <span>Agentic AI <span class="text-cyan">Event Planner</span></span>
+      </a>
+      <p class="text-muted-custom small mb-0">Verified Organizer Registration (Supabase Auth + Twilio SMS)</p>
+    </div>
+
+    <div class="glass-card p-4 p-md-5">
+      <h4 class="fw-bold mb-1">Create Verified Account</h4>
+      <p class="text-muted-custom small mb-4">
+        Choose how you would like to verify your identity via real-time OTP, then complete your organizer details.
+      </p>
+
+      <div id="providerStatusBox" class="p-3 rounded-3 mb-3 small d-none" style="background:#F4F8FE;border:1px solid var(--border-glass);"></div>
+      <div id="regError" class="alert alert-danger d-none py-2 small"></div>
+      <div id="regSuccess" class="alert alert-success d-none py-2 small"></div>
+
+      <form id="registerForm" novalidate>
+        <!-- Step 1: Verification Method Selection -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold mb-2">Choose Verification Method</label>
+          <div class="verify-choice-grid" role="tablist" aria-label="Verification Method Selection">
+            <button type="button" id="selectEmailMethodBtn" class="verify-choice-btn active" aria-selected="true">
+              <span class="verify-choice-icon"><i data-lucide="mail"></i></span>
+              <div>
+                <div class="fw-semibold">Verify with Email</div>
+                <div class="small text-muted-custom">6-digit OTP to your Gmail / Email</div>
+              </div>
+            </button>
+            <button type="button" id="selectMobileMethodBtn" class="verify-choice-btn" aria-selected="false">
+              <span class="verify-choice-icon"><i data-lucide="smartphone"></i></span>
+              <div>
+                <div class="fw-semibold">Verify with Mobile Number</div>
+                <div class="small text-muted-custom">6-digit SMS OTP (+91 / E.164)</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2A: Email Verification Section -->
+        <div id="emailVerificationSection" class="mb-4 p-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+          <label class="form-label" for="email">Gmail / Email Address</label>
+          <div class="input-group">
+            <input type="email" id="email" class="form-control" placeholder="yourname@gmail.com" />
+            <button type="button" id="sendEmailVerifyBtn" class="btn btn-ai-outline px-3" style="white-space:nowrap;">
+              Send OTP
+            </button>
+          </div>
+          <div id="emailVerifiedBadge" class="alert alert-success py-2 px-3 small mt-2 mb-0 d-none align-items-center gap-2">
+            <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i>
+            <span>Email Verified Successfully</span>
+          </div>
+          <div id="inlineOtpBox" class="otp-panel mt-3 d-none">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+              <div id="inlineOtpHint" class="small text-muted-custom">Enter the 6-digit OTP sent to your email.</div>
+              <span id="emailExpiryBadge" class="badge-cyan small">Expires in 05:00</span>
+            </div>
+            <div id="inlineOtpError" class="alert alert-danger d-none py-1 px-2 small mb-2"></div>
+            <div class="input-group input-group-sm">
+              <input type="text" id="inlineEmailOtpInput" class="form-control" placeholder="Enter 6-digit OTP" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
+              <button type="button" id="confirmInlineOtpBtn" class="btn btn-ai-primary px-3">Verify OTP</button>
+              <button type="button" id="resendInlineOtpBtn" class="btn btn-ai-outline px-3" disabled>Resend (60s)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2B: Mobile Number Verification Section -->
+        <div id="mobileVerificationSection" class="mb-4 p-3 rounded-3 d-none" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+          <label class="form-label" for="phone">Mobile Number</label>
+          <div class="input-group">
+            <span class="input-group-text country-prefix">+91</span>
+            <input type="tel" id="phone" class="form-control" placeholder="9876543210" maxlength="15" inputmode="tel" />
+            <button type="button" id="sendPhoneVerifyBtn" class="btn btn-ai-outline px-3" style="white-space:nowrap;">
+              Send OTP
+            </button>
+          </div>
+          <div class="form-text text-muted-custom small mt-1">
+            Enter your 10-digit Indian mobile number (country code +91 included automatically) or international format.
+          </div>
+          <div id="phoneVerifiedBadge" class="alert alert-success py-2 px-3 small mt-2 mb-0 d-none align-items-center gap-2">
+            <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i>
+            <span>Mobile Number Verified Successfully</span>
+          </div>
+          <div id="inlinePhoneOtpBox" class="otp-panel mt-3 d-none">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+              <div id="inlinePhoneOtpHint" class="small text-muted-custom">Enter the 6-digit SMS OTP sent to your mobile.</div>
+              <span id="phoneExpiryBadge" class="badge-cyan small">Expires in 05:00</span>
+            </div>
+            <div id="inlinePhoneOtpError" class="alert alert-danger d-none py-1 px-2 small mb-2"></div>
+            <div class="input-group input-group-sm">
+              <input type="text" id="inlinePhoneOtpInput" class="form-control" placeholder="Enter 6-digit OTP" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
+              <button type="button" id="confirmInlinePhoneOtpBtn" class="btn btn-ai-primary px-3">Verify OTP</button>
+              <button type="button" id="resendInlinePhoneOtpBtn" class="btn btn-ai-outline px-3" disabled>Resend (60s)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Organizer Details -->
+        <div class="mb-3">
+          <label class="form-label" for="fullName">Full Name</label>
+          <input type="text" id="fullName" class="form-control" placeholder="e.g. Anusha Sharma" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="organization">Organization / College (Optional)</label>
+          <input type="text" id="organization" class="form-control" placeholder="e.g. Department of IT" />
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <label class="form-label" for="password">Password (Min 8 chars)</label>
+            <input type="password" id="password" class="form-control" placeholder="Min 8 characters" minlength="8" required />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" class="form-control" placeholder="Repeat password" minlength="8" required />
+          </div>
+        </div>
+
+        <div id="verifyGateHint" class="small text-muted-custom text-center mb-2">
+          Complete Email OTP verification above to activate account creation.
+        </div>
+        <button type="submit" id="regBtn" class="btn-ai-primary w-100 py-2" disabled>
+          <i data-lucide="arrow-right-circle" style="width:18px;"></i> Create Account &amp; Continue
+        </button>
+      </form>
+
+      <div class="text-center mt-4 small text-muted-custom">
+        Already verified? <a href="/login" class="text-cyan fw-semibold">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script>
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      } catch (_) {}
+    }
+    refreshIcons();
+    const regParams = new URLSearchParams(window.location.search);
+    const nextAfterReg = regParams.get("next");
+    const safeNext = (nextAfterReg && nextAfterReg.startsWith("/") && !nextAfterReg.startsWith("//")) ? nextAfterReg : "/dashboard";
+
+    let selectedMethod = "email"; // "email" | "mobile"
+    let inlineEmailVerifiedValue = "";
+    let inlinePhoneVerifiedValue = "";
+
+    const selectEmailMethodBtn = document.getElementById("selectEmailMethodBtn");
+    const selectMobileMethodBtn = document.getElementById("selectMobileMethodBtn");
+    const emailSection = document.getElementById("emailVerificationSection");
+    const mobileSection = document.getElementById("mobileVerificationSection");
+    const regBtn = document.getElementById("regBtn");
+    const verifyGateHint = document.getElementById("verifyGateHint");
+    const regError = document.getElementById("regError");
+    const regSuccess = document.getElementById("regSuccess");
+
+    const emailInputEl = document.getElementById("email");
+    const sendEmailVerifyBtn = document.getElementById("sendEmailVerifyBtn");
+    const emailVerifiedBadge = document.getElementById("emailVerifiedBadge");
+    const inlineOtpBox = document.getElementById("inlineOtpBox");
+    const inlineOtpError = document.getElementById("inlineOtpError");
+    const inlineOtpHint = document.getElementById("inlineOtpHint");
+    const resendInlineOtpBtn = document.getElementById("resendInlineOtpBtn");
+    const emailExpiryBadge = document.getElementById("emailExpiryBadge");
+
+    const phoneInputEl = document.getElementById("phone");
+    const sendPhoneVerifyBtn = document.getElementById("sendPhoneVerifyBtn");
+    const phoneVerifiedBadge = document.getElementById("phoneVerifiedBadge");
+    const inlinePhoneOtpBox = document.getElementById("inlinePhoneOtpBox");
+    const inlinePhoneOtpError = document.getElementById("inlinePhoneOtpError");
+    const inlinePhoneOtpHint = document.getElementById("inlinePhoneOtpHint");
+    const resendInlinePhoneOtpBtn = document.getElementById("resendInlinePhoneOtpBtn");
+    const phoneExpiryBadge = document.getElementById("phoneExpiryBadge");
+
+    let emailCooldownTimer = null;
+    let emailExpiryTimer = null;
+    let phoneCooldownTimer = null;
+    let phoneExpiryTimer = null;
+
+    function formatTimer(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = String(Math.floor(s / 60)).padStart(2, "0");
+      const r = String(s % 60).padStart(2, "0");
+      return `${m}:${r}`;
+    }
+
+    function startCooldown(btn, seconds, timerRefSetter, existingRef) {
+      if (existingRef) clearInterval(existingRef);
+      let rem = Math.max(1, Number(seconds || 60));
+      btn.disabled = true;
+      btn.textContent = `Resend (${rem}s)`;
+      const id = setInterval(() => {
+        rem -= 1;
+        if (rem <= 0) {
+          clearInterval(id);
+          btn.disabled = false;
+          btn.textContent = "Resend OTP";
+        } else {
+          btn.textContent = `Resend (${rem}s)`;
+        }
+      }, 1000);
+      timerRefSetter(id);
+    }
+
+    function startExpiryCountdown(badgeEl, seconds, timerRefSetter, existingRef, onExpired) {
+      if (existingRef) clearInterval(existingRef);
+      let rem = Math.max(1, Number(seconds || 300));
+      badgeEl.textContent = `Expires in ${formatTimer(rem)}`;
+      badgeEl.className = "badge-cyan small";
+      const id = setInterval(() => {
+        rem -= 1;
+        if (rem <= 0) {
+          clearInterval(id);
+          badgeEl.textContent = "OTP Expired — Resend";
+          badgeEl.className = "status-pill status-Pending small";
+          if (onExpired) onExpired();
+        } else {
+          badgeEl.textContent = `Expires in ${formatTimer(rem)}`;
+        }
+      }, 1000);
+      timerRefSetter(id);
+    }
+
+    function normalizeMobileInput(rawVal) {
+      const cleaned = (rawVal || "").replace(/[\s\-().]/g, "").trim();
+      if (!cleaned) return "";
+      if (cleaned.startsWith("+")) return cleaned;
+      if (cleaned.startsWith("91") && cleaned.length === 12) return `+${cleaned}`;
+      return `+91${cleaned.replace(/^0+/, "")}`;
+    }
+
+    function updateSubmitGate() {
+      const emailOk = Boolean(inlineEmailVerifiedValue && emailInputEl.value.trim().toLowerCase() === inlineEmailVerifiedValue);
+      const phoneOk = Boolean(inlinePhoneVerifiedValue && normalizeMobileInput(phoneInputEl.value) === inlinePhoneVerifiedValue);
+      const otpReady = selectedMethod === "email" ? emailOk : phoneOk;
+
+      const fullVal = (document.getElementById("fullName").value || "").trim();
+      const passVal = document.getElementById("password").value || "";
+      const confirmVal = document.getElementById("confirmPassword").value || "";
+      const detailsReady = fullVal.length >= 2 && passVal.length >= 8 && confirmVal === passVal;
+
+      regBtn.disabled = !(otpReady && detailsReady);
+
+      if (!otpReady) {
+        verifyGateHint.textContent = selectedMethod === "email"
+          ? "Complete Email OTP verification above to continue."
+          : "Complete Mobile Number SMS OTP verification above to continue.";
+        verifyGateHint.className = "small text-muted-custom text-center mb-2";
+      } else if (fullVal.length < 2) {
+        verifyGateHint.textContent = "OTP Verified ✓ Enter your Full Name (min 2 characters).";
+        verifyGateHint.className = "small text-info text-center mb-2";
+      } else if (passVal.length < 8) {
+        verifyGateHint.textContent = "OTP Verified ✓ Enter a Password (minimum 8 characters).";
+        verifyGateHint.className = "small text-info text-center mb-2";
+      } else if (confirmVal !== passVal) {
+        verifyGateHint.textContent = "OTP Verified ✓ Confirm Password must match Password.";
+        verifyGateHint.className = "small text-warning text-center mb-2";
+      } else {
+        verifyGateHint.textContent = selectedMethod === "email"
+          ? "Email Verified Successfully — click Create Account & Continue."
+          : "Mobile Number Verified Successfully — click Create Account & Continue.";
+        verifyGateHint.className = "small text-success text-center mb-2";
+      }
+    }
+
+    ["fullName", "password", "confirmPassword"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", updateSubmitGate);
+        el.addEventListener("change", updateSubmitGate);
+        el.addEventListener("keyup", updateSubmitGate);
+      }
+    });
+
+    function switchVerificationMethod(method) {
+      selectedMethod = method;
+      regError.classList.add("d-none");
+      regSuccess.classList.add("d-none");
+      if (method === "email") {
+        selectEmailMethodBtn.classList.add("active");
+        selectEmailMethodBtn.setAttribute("aria-selected", "true");
+        selectMobileMethodBtn.classList.remove("active");
+        selectMobileMethodBtn.setAttribute("aria-selected", "false");
+        emailSection.classList.remove("d-none");
+        mobileSection.classList.add("d-none");
+      } else {
+        selectMobileMethodBtn.classList.add("active");
+        selectMobileMethodBtn.setAttribute("aria-selected", "true");
+        selectEmailMethodBtn.classList.remove("active");
+        selectEmailMethodBtn.setAttribute("aria-selected", "false");
+        mobileSection.classList.remove("d-none");
+        emailSection.classList.add("d-none");
+      }
+      updateSubmitGate();
+      refreshIcons();
+    }
+
+    selectEmailMethodBtn.addEventListener("click", () => switchVerificationMethod("email"));
+    selectMobileMethodBtn.addEventListener("click", () => switchVerificationMethod("mobile"));
+
+    emailInputEl.addEventListener("input", () => {
+      if (inlineEmailVerifiedValue && emailInputEl.value.trim().toLowerCase() !== inlineEmailVerifiedValue) {
+        inlineEmailVerifiedValue = "";
+        emailVerifiedBadge.classList.add("d-none");
+        emailVerifiedBadge.classList.remove("d-flex");
+        sendEmailVerifyBtn.disabled = false;
+        sendEmailVerifyBtn.textContent = "Send OTP";
+      }
+      updateSubmitGate();
+    });
+
+    phoneInputEl.addEventListener("input", () => {
+      if (inlinePhoneVerifiedValue && normalizeMobileInput(phoneInputEl.value) !== inlinePhoneVerifiedValue) {
+        inlinePhoneVerifiedValue = "";
+        phoneVerifiedBadge.classList.add("d-none");
+        phoneVerifiedBadge.classList.remove("d-flex");
+        sendPhoneVerifyBtn.disabled = false;
+        sendPhoneVerifyBtn.textContent = "Send OTP";
+      }
+      updateSubmitGate();
+    });
+
+    async function dispatchInlineEmailOtp() {
+      const email = emailInputEl.value.trim().toLowerCase();
+      inlineOtpError.classList.add("d-none");
+      regError.classList.add("d-none");
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        regError.textContent = "Please enter a valid Gmail / email address before requesting OTP.";
+        regError.classList.remove("d-none");
+        return;
+      }
+      sendEmailVerifyBtn.disabled = true;
+      sendEmailVerifyBtn.innerHTML = `<span class="spinner-border spinner-border-sm"></span>`;
+      try {
+        const res = await apiFetch("/api/auth/otp/email/send-inline", {
+          method: "POST",
+          body: JSON.stringify({ email }),
+        });
+        inlineOtpBox.classList.remove("d-none");
+        inlineOtpHint.textContent = res.message;
+        sendEmailVerifyBtn.textContent = "OTP Sent";
+        document.getElementById("inlineEmailOtpInput").focus();
+        const ch = res.challenge || {};
+        startCooldown(resendInlineOtpBtn, ch.resend_in_seconds || 60, (id) => { emailCooldownTimer = id; }, emailCooldownTimer);
+        startExpiryCountdown(emailExpiryBadge, ch.expires_in_seconds || 300, (id) => { emailExpiryTimer = id; }, emailExpiryTimer);
+        showToast(res.message, "info");
+      } catch (err) {
+        sendEmailVerifyBtn.disabled = false;
+        sendEmailVerifyBtn.textContent = "Send OTP";
+        if (!inlineOtpBox.classList.contains("d-none")) {
+          inlineOtpError.textContent = err.message;
+          inlineOtpError.classList.remove("d-none");
+        } else {
+          regError.textContent = err.message;
+          regError.classList.remove("d-none");
+        }
+      }
+    }
+
+    sendEmailVerifyBtn.addEventListener("click", dispatchInlineEmailOtp);
+    resendInlineOtpBtn.addEventListener("click", dispatchInlineEmailOtp);
+    document.getElementById("inlineEmailOtpInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("confirmInlineOtpBtn").click();
+      }
+    });
+
+    document.getElementById("confirmInlineOtpBtn").addEventListener("click", async () => {
+      const email = emailInputEl.value.trim().toLowerCase();
+      const otp = document.getElementById("inlineEmailOtpInput").value.trim();
+      const btn = document.getElementById("confirmInlineOtpBtn");
+      inlineOtpError.classList.add("d-none");
+      if (!/^\d{6}$/.test(otp)) {
+        inlineOtpError.textContent = "Please enter the 6-digit numeric OTP sent to your email.";
+        inlineOtpError.classList.remove("d-none");
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const res = await apiFetch("/api/auth/otp/email/verify-inline", {
+          method: "POST",
+          body: JSON.stringify({ email, otp }),
+        });
+        inlineEmailVerifiedValue = res.email || email;
+        if (emailCooldownTimer) clearInterval(emailCooldownTimer);
+        if (emailExpiryTimer) clearInterval(emailExpiryTimer);
+        inlineOtpBox.classList.add("d-none");
+        emailVerifiedBadge.classList.remove("d-none");
+        emailVerifiedBadge.classList.add("d-flex");
+        sendEmailVerifyBtn.disabled = true;
+        sendEmailVerifyBtn.textContent = "Verified ✓";
+        updateSubmitGate();
+        refreshIcons();
+        showToast("Email Verified Successfully", "success");
+      } catch (err) {
+        inlineOtpError.textContent = err.message;
+        inlineOtpError.classList.remove("d-none");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function dispatchInlinePhoneOtp() {
+      const rawPhone = phoneInputEl.value.trim();
+      inlinePhoneOtpError.classList.add("d-none");
+      regError.classList.add("d-none");
+      const phone = normalizeMobileInput(rawPhone);
+      if (!rawPhone || !/^\+[1-9]\d{6,14}$/.test(phone)) {
+        regError.textContent = "Enter a valid 10-digit Indian mobile number (+91) or international number.";
+        regError.classList.remove("d-none");
+        return;
+      }
+      sendPhoneVerifyBtn.disabled = true;
+      sendPhoneVerifyBtn.innerHTML = `<span class="spinner-border spinner-border-sm"></span>`;
+      try {
+        const res = await apiFetch("/api/auth/otp/sms/send-inline", {
+          method: "POST",
+          body: JSON.stringify({ phone }),
+        });
+        inlinePhoneOtpBox.classList.remove("d-none");
+        inlinePhoneOtpHint.textContent = res.message;
+        sendPhoneVerifyBtn.textContent = "OTP Sent";
+        document.getElementById("inlinePhoneOtpInput").focus();
+        const ch = res.challenge || {};
+        startCooldown(resendInlinePhoneOtpBtn, ch.resend_in_seconds || 60, (id) => { phoneCooldownTimer = id; }, phoneCooldownTimer);
+        startExpiryCountdown(phoneExpiryBadge, ch.expires_in_seconds || 300, (id) => { phoneExpiryTimer = id; }, phoneExpiryTimer);
+        showToast(res.message, "info");
+      } catch (err) {
+        sendPhoneVerifyBtn.disabled = false;
+        sendPhoneVerifyBtn.textContent = "Send OTP";
+        if (!inlinePhoneOtpBox.classList.contains("d-none")) {
+          inlinePhoneOtpError.textContent = err.message;
+          inlinePhoneOtpError.classList.remove("d-none");
+        } else {
+          regError.textContent = err.message;
+          regError.classList.remove("d-none");
+        }
+      }
+    }
+
+    sendPhoneVerifyBtn.addEventListener("click", dispatchInlinePhoneOtp);
+    resendInlinePhoneOtpBtn.addEventListener("click", dispatchInlinePhoneOtp);
+    document.getElementById("inlinePhoneOtpInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("confirmInlinePhoneOtpBtn").click();
+      }
+    });
+
+    document.getElementById("confirmInlinePhoneOtpBtn").addEventListener("click", async () => {
+      const phone = normalizeMobileInput(phoneInputEl.value.trim());
+      const otp = document.getElementById("inlinePhoneOtpInput").value.trim();
+      const btn = document.getElementById("confirmInlinePhoneOtpBtn");
+      inlinePhoneOtpError.classList.add("d-none");
+      if (!/^\d{6}$/.test(otp)) {
+        inlinePhoneOtpError.textContent = "Please enter the 6-digit SMS OTP sent to your mobile number.";
+        inlinePhoneOtpError.classList.remove("d-none");
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const res = await apiFetch("/api/auth/otp/sms/verify-inline", {
+          method: "POST",
+          body: JSON.stringify({ phone, otp }),
+        });
+        inlinePhoneVerifiedValue = res.phone || phone;
+        if (phoneCooldownTimer) clearInterval(phoneCooldownTimer);
+        if (phoneExpiryTimer) clearInterval(phoneExpiryTimer);
+        inlinePhoneOtpBox.classList.add("d-none");
+        phoneVerifiedBadge.classList.remove("d-none");
+        phoneVerifiedBadge.classList.add("d-flex");
+        sendPhoneVerifyBtn.disabled = true;
+        sendPhoneVerifyBtn.textContent = "Verified ✓";
+        updateSubmitGate();
+        refreshIcons();
+        showToast("Mobile Number Verified Successfully", "success");
+      } catch (err) {
+        inlinePhoneOtpError.textContent = err.message;
+        inlinePhoneOtpError.classList.remove("d-none");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    (async () => {
+      try {
+        const st = await apiFetch("/api/auth/provider-status?live=1");
+        const box = document.getElementById("providerStatusBox");
+        const ch = st.channels || {};
+        const badge = (ready) => ready
+          ? `<span class="badge-cyan">Configured</span>`
+          : `<span class="status-pill status-Pending">Not Configured</span>`;
+
+        const supaItem = ch.supabase || { ready: st.supabase_admin_configured, missing: [] };
+        const emailItem = ch.email_otp || { ready: st.email_otp_ready, missing: [] };
+        const smsItem = ch.sms_otp || { ready: st.sms_otp_ready, missing: [] };
+
+        const allReady = emailItem.ready && smsItem.ready;
+        box.classList.remove("d-none");
+        if (allReady) {
+          box.style.borderColor = "rgba(34,197,94,0.45)";
+          box.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong class="text-white">Verification Providers Ready</strong>
+              <span class="badge-cyan">Email &amp; SMS Active</span>
+            </div>
+            <div class="text-muted-custom">Email OTP and Twilio SMS OTP verification are active on this server.</div>
+          `;
+        } else {
+          box.style.borderColor = "rgba(245,158,11,0.5)";
+          const fmtMissing = (arr) => (arr && arr.length) ? `<span class="text-muted-custom">Missing: <code>${escapeHtml(arr.join(", "))}</code></span>` : "";
+          box.innerHTML = `
+            <div class="fw-bold text-warning mb-2">Verification Provider Configuration Status</div>
+            <div class="d-flex flex-column gap-2">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+                <span>1. Supabase Project &amp; Admin API</span>
+                ${badge(supaItem.ready)}
+              </div>
+              ${!supaItem.ready ? fmtMissing(supaItem.missing) : ""}
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+                <span>2. Email OTP (Supabase Auth + SMTP)</span>
+                ${badge(emailItem.ready)}
+              </div>
+              ${!emailItem.ready ? fmtMissing(emailItem.missing) : ""}
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+                <span>3. Mobile SMS OTP (Twilio Verify + Phone Auth)</span>
+                ${badge(smsItem.ready)}
+              </div>
+              ${!smsItem.ready ? fmtMissing(smsItem.missing) : ""}
+            </div>
+            <div class="text-muted-custom mt-2 pt-2" style="border-top:1px solid rgba(255,255,255,0.08);">
+              Server owner setup: run <code>python scripts/setup_credentials.py</code> to configure environment variables securely.
+            </div>
+          `;
+        }
+      } catch (_) {}
+    })();
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      regError.classList.add("d-none");
+      regSuccess.classList.add("d-none");
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const organization = document.getElementById("organization").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (fullName.length < 2) {
+        regError.textContent = "Full name must be at least 2 characters.";
+        regError.classList.remove("d-none");
+        return;
+      }
+      if (password.length < 8) {
+        regError.textContent = "Password must be at least 8 characters long.";
+        regError.classList.remove("d-none");
+        return;
+      }
+      if (password !== confirmPassword) {
+        regError.textContent = "Password and Confirm Password do not match.";
+        regError.classList.remove("d-none");
+        return;
+      }
+
+      if (selectedMethod === "email" && !inlineEmailVerifiedValue) {
+        regError.textContent = "Please complete Email OTP verification before creating your account.";
+        regError.classList.remove("d-none");
+        return;
+      }
+      if (selectedMethod === "mobile" && !inlinePhoneVerifiedValue) {
+        regError.textContent = "Please complete Mobile Number SMS OTP verification before creating your account.";
+        regError.classList.remove("d-none");
+        return;
+      }
+
+      regBtn.disabled = true;
+      regBtn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Creating Verified Account...`;
+      try {
+        const res = await apiFetch("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            verification_method: selectedMethod,
+            full_name: fullName,
+            email: selectedMethod === "email" ? emailInputEl.value.trim() : (inlineEmailVerifiedValue || ""),
+            phone: selectedMethod === "mobile" ? normalizeMobileInput(phoneInputEl.value.trim()) : (inlinePhoneVerifiedValue || ""),
+            organization,
+            password,
+            confirm_password: confirmPassword,
+            next: safeNext,
+          }),
+        });
+        regSuccess.textContent = res.message || "Account created and verified successfully!";
+        regSuccess.classList.remove("d-none");
+        window.location.href = res.redirect_url || safeNext;
+      } catch (err) {
+        regError.textContent = err.message;
+        regError.classList.remove("d-none");
+        regBtn.disabled = false;
+        regBtn.innerHTML = `<i data-lucide="arrow-right-circle" style="width:18px;"></i> Create Account &amp; Continue`;
+        updateSubmitGate();
+        refreshIcons();
+      }
+    });
+  </script>
+</body>
+</html>

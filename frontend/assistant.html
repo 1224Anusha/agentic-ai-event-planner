@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Assistant &amp; Project FAQ Hub — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button id="mobileMenuBtn" class="btn-ai-outline btn-sm mobile-menu-btn"><i data-lucide="menu"></i></button>
+          <div>
+            <h4 class="fw-bold mb-0">AI Project Assistant &amp; FAQ Hub</h4>
+            <div class="small text-muted-custom">Custom RAG + Live Database + OpenRouter LLM with Instant Page Redirects</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span id="hubStatusBadge" data-rag-status-badge class="badge-cyan">RAG + Live DB</span>
+          <span id="hubFaqCountBadge" class="badge-ai">Loading FAQs...</span>
+        </div>
+      </div>
+
+      <!-- Quick Redirect & Doubt Shortcuts -->
+      <div class="glass-card p-3 mb-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+          <span class="small fw-semibold text-cyan">Quick Ask &amp; Smart Redirects</span>
+          <span class="small text-muted-custom">Click any prompt to query live database + FAQ knowledge base</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2" id="quickPromptBar">
+          <button type="button" class="rag-chip-btn" data-quick-ask="Show my latest events, budgets, and payment status">My latest events &amp; payments</button>
+          <button type="button" class="rag-chip-btn" data-quick-ask="Redirect me to the Payment page">Go to Payment →</button>
+          <button type="button" class="rag-chip-btn" data-quick-ask="Open Budget Overview">Go to Budget →</button>
+          <button type="button" class="rag-chip-btn" data-quick-ask="How does UPI QR code payment and admin verification work?">How does UPI QR work?</button>
+          <button type="button" class="rag-chip-btn" data-quick-ask="How do I download PDF reports and payment receipts?">Download PDF reports</button>
+          <button type="button" class="rag-chip-btn" data-quick-ask="What is the difference between estimated budget and recorded expenses?">Budget vs Real Expenses</button>
+          <button type="button" class="rag-chip-btn" data-quick-ask="Take me to AI Event Planner">Open AI Event Planner →</button>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Full Interactive RAG Chatbot -->
+        <div class="col-lg-6">
+          <div class="glass-card d-flex flex-column" style="height:640px;overflow:hidden;">
+            <div class="rag-chatbot-header" style="border-radius:18px 18px 0 0;">
+              <div>
+                <div class="fw-bold text-white d-flex align-items-center gap-2">
+                  <span>Interactive RAG + Live DB Chatbot</span>
+                  <span class="rag-live-dot"></span>
+                </div>
+                <div id="hubModelDetail" style="font-size:12px;color:#7eeeff;">Connected to SQLite DB &amp; docs/PROJECT_FAQ_KNOWLEDGE_BASE.md</div>
+              </div>
+              <button type="button" id="hubClearChatBtn" class="rag-icon-btn" title="Clear conversation">↺</button>
+            </div>
+            <div id="hubChatMessages" class="rag-chatbot-messages flex-grow-1"></div>
+            <form id="hubChatForm" class="rag-chatbot-input-bar">
+              <input type="text" id="hubChatInput" class="rag-chatbot-input" placeholder="Ask any project doubt, check live event/payment status, or say 'Go to Payment'..." autocomplete="off" />
+              <button type="submit" id="hubChatSendBtn" class="rag-chatbot-send-btn">Ask AI</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Searchable Complete Project FAQ Knowledge Base -->
+        <div class="col-lg-6">
+          <div class="glass-card p-4 d-flex flex-column" style="height:640px;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <div>
+                <h5 class="fw-bold mb-0">Complete Project FAQ Knowledge Base</h5>
+                <div class="small text-muted-custom">Indexed live from <code>docs/PROJECT_FAQ_KNOWLEDGE_BASE.md</code></div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <input type="search" id="faqSearchInput" class="form-control form-control-sm" placeholder="Search FAQs (e.g., UPI QR, OTP, budget, expenses, PDF, schedule, admin)..." />
+            </div>
+            <div id="faqSectionPills" class="d-flex flex-wrap gap-1 mb-3"></div>
+            <div id="faqListContainer" class="flex-grow-1 overflow-auto d-flex flex-column gap-2 pe-1">
+              <div class="text-muted-custom">Loading project FAQs...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/chatbot.js"></script>
+  <script>
+    let _allFaqs = [];
+    let _activeSection = "ALL";
+    let _chatHandle = null;
+
+    function renderFaqList() {
+      const container = document.getElementById("faqListContainer");
+      const filtered = _activeSection === "ALL"
+        ? _allFaqs
+        : _allFaqs.filter((f) => f.section === _activeSection);
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="p-3 rounded-3 text-muted-custom" style="background:#F4F8FE;border:1px solid var(--border-glass);">No matching FAQs found. Ask the AI Chatbot on the left!</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((f) => `
+        <details class="p-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+          <summary class="fw-semibold" style="cursor:pointer;color:var(--header-navy);">
+            <span class="badge-cyan me-1" style="font-size:11px;">${escapeHtml(f.section)}</span>
+            ${escapeHtml(f.title)}
+          </summary>
+          <div class="mt-2 small text-muted-custom" style="line-height:1.55;">
+            ${window.ProjectChatbot.formatChatMarkdown(f.answer)}
+          </div>
+          <div class="mt-2">
+            <button type="button" class="rag-chip-btn" data-ask-faq="${escapeHtml(f.title)}">Ask AI about this →</button>
+          </div>
+        </details>
+      `).join("");
+
+      container.querySelectorAll("[data-ask-faq]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const q = btn.getAttribute("data-ask-faq");
+          if (_chatHandle && q) _chatHandle.ask(q);
+        });
+      });
+    }
+
+    async function loadFaqs(query = "") {
+      const url = query ? `/api/chatbot/faqs?q=${encodeURIComponent(query)}` : "/api/chatbot/faqs";
+      const data = await apiFetch(url);
+      _allFaqs = data.faqs || [];
+      document.getElementById("hubFaqCountBadge").textContent = `${data.total || 0} FAQs Indexed`;
+
+      const pillsEl = document.getElementById("faqSectionPills");
+      if (!query && data.sections) {
+        pillsEl.innerHTML = [`<button type="button" class="rag-chip-btn ${_activeSection === "ALL" ? "active" : ""}" data-sec="ALL">All</button>`]
+          .concat(
+            data.sections.map((s) => `<button type="button" class="rag-chip-btn ${_activeSection === s ? "active" : ""}" data-sec="${escapeHtml(s)}">${escapeHtml(s.replace(/^\d+\.\s*/, ""))}</button>`)
+          )
+          .join("");
+        pillsEl.querySelectorAll("[data-sec]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            _activeSection = btn.getAttribute("data-sec");
+            pillsEl.querySelectorAll("[data-sec]").forEach((b) => b.classList.toggle("active", b === btn));
+            renderFaqList();
+          });
+        });
+      }
+      renderFaqList();
+    }
+
+    (async () => {
+      await initAppShell("assistant");
+      _chatHandle = window.ProjectChatbot.mountFullPageChat(
+        "hubChatMessages",
+        "hubChatForm",
+        "hubChatInput",
+        "hubChatSendBtn",
+        "hubClearChatBtn"
+      );
+
+      const st = await window.ProjectChatbot.fetchChatbotStatus();
+      if (st) {
+        document.getElementById("hubModelDetail").textContent = st.llm_configured
+          ? `Live OpenRouter LLM (${st.llm_model}) • SQLite DB Connected • ${st.rag_indexed_faqs} FAQs`
+          : `Local BM25 RAG Engine • SQLite DB Connected • ${st.rag_indexed_faqs} FAQs`;
+      }
+
+      await loadFaqs();
+
+      let searchTimer = null;
+      document.getElementById("faqSearchInput").addEventListener("input", (e) => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          _activeSection = "ALL";
+          loadFaqs(e.target.value.trim());
+        }, 220);
+      });
+
+      document.querySelectorAll("[data-quick-ask]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const q = btn.getAttribute("data-quick-ask");
+          if (_chatHandle && q) _chatHandle.ask(q);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

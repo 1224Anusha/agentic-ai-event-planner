@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Agents Monitor — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button id="mobileMenuBtn" class="btn-ai-outline btn-sm mobile-menu-btn"><i data-lucide="menu"></i></button>
+          <div>
+            <h4 class="fw-bold mb-0">AI Agents Monitoring &amp; Orchestration</h4>
+            <div class="small text-muted-custom">Real-time multi-agent workflow, execution status, timings, and structured outputs</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <select id="eventSelector" class="form-select form-select-sm" style="min-width:240px;"></select>
+          <button id="runPipelineBtn" class="btn-ai-primary btn-sm">
+            <i data-lucide="play" style="width:15px;"></i> Execute AI Agents
+          </button>
+          <a id="agentsPayLink" href="/payment" class="btn-ai-outline btn-sm d-none">
+            Proceed to Payment →
+          </a>
+        </div>
+      </div>
+
+      <div id="agentRunSummaryBanner" class="glass-card p-3 mb-4 d-none" style="border-color:rgba(34,197,94,0.45);"></div>
+
+      <!-- AI Coordinator Robot Live Companion -->
+      <div class="robot-companion-banner mb-4 reveal-on-scroll is-visible">
+        <div class="d-flex align-items-center gap-3">
+          <div data-robot-slot data-robot-variant="compact" data-robot-width="68" data-robot-height="68"></div>
+          <div>
+            <div class="fw-bold text-white">Central AI Coordinator Ready</div>
+            <div class="small text-muted-custom">Dispatches structured prompts across Budget, Resource, Venue, Schedule &amp; Proposal agents.</div>
+          </div>
+        </div>
+        <span class="badge-cyan flex-shrink-0">Interactive 3D Orchestrator</span>
+      </div>
+
+      <!-- Execution Workflow Visualization -->
+      <div class="glass-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h5 class="fw-bold mb-0">Multi-Agent Execution Workflow</h5>
+          <span id="providerStatusBadge" class="badge-cyan">Mode: Checking...</span>
+        </div>
+        <div class="mx-auto" style="max-width:1160px;">
+          <div class="pipeline-node active-glow"><strong>User Requirements</strong> <span class="text-muted-custom">— Event Profile, Budget, Attendees &amp; Services</span></div>
+          <div class="pipeline-arrow">↓</div>
+          <div class="pipeline-node active-glow"><strong>Coordinator Agent</strong> <span class="text-cyan">— Task Decomposition &amp; Validation</span></div>
+          <div class="pipeline-arrow">↓</div>
+          <div class="row g-3">
+            <div class="col-6 col-md"><div class="pipeline-node"><strong>Budget Agent</strong></div></div>
+            <div class="col-6 col-md"><div class="pipeline-node"><strong>Resource Agent</strong></div></div>
+            <div class="col-12 col-md"><div class="pipeline-node"><strong>Schedule Agent</strong></div></div>
+          </div>
+          <div class="pipeline-arrow">↓</div>
+          <div class="pipeline-node"><strong>Collect &amp; Reconcile Agent Results</strong></div>
+          <div class="pipeline-arrow">↓</div>
+          <div class="pipeline-node"><strong>Generative AI Proposal Agent</strong> <span class="text-muted-custom">— Executive Synthesis</span></div>
+          <div class="pipeline-arrow">↓</div>
+          <div class="pipeline-node"><strong>Report &amp; Notification Module</strong> <span class="text-muted-custom">→ Final Versioned Event Plan</span></div>
+        </div>
+      </div>
+
+      <!-- Individual Agent Cards -->
+      <div id="agentCardsGrid" class="cards-grid-3">
+        <div class="text-muted-custom">Select an event to inspect agent status...</div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/robot3d.js"></script>
+  <script>
+    const AGENT_ICONS = {
+      coordinator: "cpu",
+      budget: "wallet",
+      resources: "boxes",
+      schedule: "clock",
+      proposal: "file-text",
+    };
+
+    let currentEventId = null;
+
+    async function loadAgentStatus(eventId) {
+      currentEventId = eventId;
+      if (!eventId) {
+        document.getElementById("providerStatusBadge").textContent = "No Event Selected";
+        document.getElementById("agentCardsGrid").innerHTML = `
+          <div class="col-12">
+            <div class="glass-card p-5 text-center">
+              <h5 class="fw-bold mb-2">No Events Found</h5>
+              <p class="text-muted-custom mb-3">Create an event first to launch and monitor the 5-agent AI pipeline.</p>
+              <a href="/create-event" class="btn-ai-primary">Create First Event</a>
+            </div>
+          </div>`;
+        return;
+      }
+      const data = await apiFetch(`/api/agents/status/${eventId}`);
+      document.getElementById("providerStatusBadge").textContent =
+        data.ai_configured ? `Live AI (${data.ai_provider})` : `Deterministic Fallback Mode (${data.ai_provider})`;
+      const payLink = document.getElementById("agentsPayLink");
+      const allDone = (data.agents || []).some((ag) => ag.agent_key === "proposal" && ag.status === "Completed");
+      if (payLink) {
+        payLink.href = `/payment?event_id=${eventId}`;
+        payLink.classList.toggle("d-none", !allDone);
+      }
+
+      const grid = document.getElementById("agentCardsGrid");
+      grid.innerHTML = (data.agents || []).map((ag) => `
+        <div class="glass-card glass-card-hover p-4 h-100 d-flex flex-column" style="min-height:270px;">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="brand-icon-box" style="width:46px;height:46px;"><i data-lucide="${AGENT_ICONS[ag.agent_key] || "cpu"}"></i></div>
+              <div>
+                <h5 class="fw-bold mb-0">${escapeHtml(ag.agent_name)}</h5>
+                <span class="text-muted-custom">v${ag.version} • ${ag.mode === "ai" ? "GenAI" : "Fallback"}</span>
+              </div>
+            </div>
+            <span class="status-pill status-${ag.status}">${ag.status}</span>
+          </div>
+          <p class="text-muted-custom mb-3">${escapeHtml(ag.responsibility)}</p>
+          <div class="p-3 rounded-3 flex-grow-1 mb-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+            <div class="text-cyan fw-semibold mb-1">Latest Output Summary</div>
+            <div>${escapeHtml(ag.summary || "Awaiting execution.")}</div>
+          </div>
+          <div class="d-flex justify-content-between text-muted-custom">
+            <span>Last Run: ${formatDateTime(ag.executed_at)}</span>
+            <span>${ag.execution_time_ms || 0} ms</span>
+          </div>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    document.getElementById("runPipelineBtn").addEventListener("click", async () => {
+      if (!currentEventId) return showToast("Create an event first.", "warning");
+      const btn = document.getElementById("runPipelineBtn");
+      const banner = document.getElementById("agentRunSummaryBanner");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Executing AI Agents...`;
+      try {
+        const resp = await apiFetch("/api/agents/execute", {
+          method: "POST",
+          body: JSON.stringify({ event_id: currentEventId }),
+        });
+        const sum = resp.summary || {};
+        showToast("All AI agents executed and saved recommendations!", "success");
+        if (window.Robot3D) window.Robot3D.triggerGesture("celebrate", "All AI agents completed & synced to database!");
+        await loadAgentStatus(currentEventId);
+        if (banner) {
+          banner.classList.remove("d-none");
+          banner.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div class="text-white">
+                <strong class="text-cyan">Execution Completed:</strong>
+                ${sum.resources_count || 0} Resource Items • ${sum.schedule_tasks_count || 0} Schedule Tasks • Estimated Budget ${formatMoney(sum.estimated_budget || 0, "INR")}
+              </div>
+              <div class="d-flex gap-2 flex-wrap">
+                <a href="/resources?event_id=${currentEventId}" class="btn-ai-outline btn-sm">View Resources →</a>
+                <a href="/budget?event_id=${currentEventId}" class="btn-ai-outline btn-sm">View Budget →</a>
+                <a href="/schedule?event_id=${currentEventId}" class="btn-ai-outline btn-sm">View Schedule →</a>
+                <a href="/proposals?event_id=${currentEventId}" class="btn-ai-outline btn-sm">View Proposal →</a>
+              </div>
+            </div>
+          `;
+        }
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="play" style="width:15px;"></i> Execute AI Agents`;
+        lucide.createIcons();
+      }
+    });
+
+    (async () => {
+      await initAppShell("agents");
+      await populateEventSelector(document.getElementById("eventSelector"), (id) => loadAgentStatus(id));
+    })();
+  </script>
+</body>
+</html>

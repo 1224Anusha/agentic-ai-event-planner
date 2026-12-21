@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Concerts — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body class="py-4">
+  <div class="ai-bg-canvas"><div class="ai-orb ai-orb-1"></div><div class="ai-orb ai-orb-2"></div></div>
+
+  <div class="container-fluid px-4 px-xl-5 position-relative" style="z-index:1;">
+    <div class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <a href="/" class="btn-ai-outline btn-sm">← Back to Home</a>
+        <div>
+          <h4 class="fw-bold mb-0">Live Music Concerts Planner</h4>
+          <div class="text-muted-custom">Concert stage engineering, line-array audio, DMX lighting, artists &amp; crowd security</div>
+        </div>
+      </div>
+      <a href="/dashboard" class="btn-ai-outline btn-sm">Dashboard</a>
+    </div>
+
+    <div class="dashboard-bottom-grid mb-4">
+      <div class="glass-card p-4 p-lg-5">
+        <span class="badge-cyan mb-3 d-inline-block">Concert Production Requirements</span>
+        <div id="catErrorBox" class="alert alert-danger d-none mb-3"></div>
+        <form id="concertForm">
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label class="form-label" for="concertName">Concert Name *</label>
+              <input type="text" id="concertName" class="form-control" placeholder="e.g. Electric Horizon Live 2026" required />
+            </div>
+            <div class="col-md-5">
+              <label class="form-label" for="musicGenre">Music Genre *</label>
+              <input type="text" id="musicGenre" class="form-control" placeholder="e.g. Electronic / Indie Rock / Fusion" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="attendees">Expected Audience *</label>
+              <input type="number" id="attendees" class="form-control" min="10" value="800" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="eventDate">Event Date *</label>
+              <input type="date" id="eventDate" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="durationHours">Duration (Hours)</label>
+              <input type="number" id="durationHours" class="form-control" min="1" step="0.5" value="4.5" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="budget">Budget (₹100 – ₹1,00,00,000) *</label>
+              <input type="number" id="budget" class="form-control" min="100" max="10000000" step="1" value="950000" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="currency">Currency</label>
+              <select id="currency" class="form-select">
+                <option value="INR">INR (₹)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="stageRequirements">Stage Requirements *</label>
+              <input type="text" id="stageRequirements" class="form-control" placeholder="e.g. 40ft covered truss stage, LED backdrop wall, backstage green rooms" required />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="soundLighting">Sound System &amp; Lighting</label>
+              <input type="text" id="soundLighting" class="form-control" placeholder="e.g. Line-array PA speakers, dual subwoofers, DMX laser beams &amp; stage monitors" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="artistDetails">Artist and Performer Details</label>
+              <input type="text" id="artistDetails" class="form-control" placeholder="e.g. 1 opening indie band + 1 headliner DJ/vocalist ensemble" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="securityRequirements">Security Requirements</label>
+              <input type="text" id="securityRequirements" class="form-control" placeholder="e.g. Perimeter crowd barricades, 20 licensed bouncers, bag check &amp; EMT ambulance" />
+            </div>
+          </div>
+          <button type="submit" id="generatePlanBtn" class="btn-ai-primary mt-4 w-100">
+            <i data-lucide="sparkles" style="width:18px;"></i> Generate Event Plan
+          </button>
+        </form>
+      </div>
+
+      <div class="d-flex flex-column gap-4">
+        <div class="img-overlay-card glass-card" style="height:310px;">
+          <img src="/static/assets/images/music-concert.jpg" alt="Music Concert Stage" />
+          <div class="img-overlay-scrim">
+            <span class="badge-ai align-self-start mb-2">Live Concert Production AI</span>
+            <h5 class="fw-bold mb-1">High-Energy Stage Blueprint</h5>
+            <span class="text-muted-custom">Acoustics, laser lighting rigs, crowd marshals &amp; stage scheduling.</span>
+          </div>
+        </div>
+        <div class="glass-card p-4 flex-grow-1">
+          <h5 class="fw-bold mb-3">Concert Plan Output</h5>
+          <ul class="text-muted-custom ps-3 d-flex flex-column gap-2 mb-0">
+            <li>Scaled sound, truss lighting &amp; crowd security budget</li>
+            <li>Line-array stacks, DMX fixtures &amp; crowd marshal allocation</li>
+            <li>Soundcheck-to-encore run-of-show + automated Payment step</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="generatedPlanDashboard" class="d-none"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/auth_gate.js"></script>
+  <script src="/assets/js/category_planner.js"></script>
+  <script>
+    initCategoryPage("music-concerts", "concertForm", () => ({
+      concert_name: document.getElementById("concertName").value.trim(),
+      music_genre: document.getElementById("musicGenre").value.trim(),
+      attendees: Number(document.getElementById("attendees").value),
+      event_date: document.getElementById("eventDate").value,
+      duration_hours: Number(document.getElementById("durationHours").value),
+      budget: Number(document.getElementById("budget").value),
+      currency: document.getElementById("currency").value,
+      stage_requirements: document.getElementById("stageRequirements").value.trim(),
+      sound_lighting: document.getElementById("soundLighting").value.trim(),
+      artist_details: document.getElementById("artistDetails").value.trim(),
+      security_requirements: document.getElementById("securityRequirements").value.trim(),
+    }));
+  </script>
+</body>
+</html>

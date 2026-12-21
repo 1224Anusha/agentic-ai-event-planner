@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budget Planner — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button id="mobileMenuBtn" class="btn-ai-outline btn-sm mobile-menu-btn"><i data-lucide="menu"></i></button>
+          <div>
+            <h4 class="fw-bold mb-0">Budget Planner &amp; Cost Analytics</h4>
+            <div class="small text-muted-custom">Category-wise cost breakdown, utilization charts, overrun alerts &amp; AI savings</div>
+          </div>
+        </div>
+        <select id="eventSelector" class="form-select form-select-sm" style="min-width:250px;"></select>
+      </div>
+
+      <div id="overrunAlert" class="alert alert-danger d-none mb-4"></div>
+
+      <!-- Flexible Custom Budget Adjustment Bar (₹100 to ₹1,00,00,000) -->
+      <div class="glass-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <h5 class="fw-bold mb-0">Customize Event Budget</h5>
+              <span id="budgetTierBadge" class="badge-cyan">—</span>
+            </div>
+            <div class="small text-muted-custom">Enter any custom budget between ₹100 and ₹1,00,00,000 (1 Crore) — all 7 AI agents recalculate automatically within your budget.</div>
+          </div>
+          <form id="budgetAdjustForm" class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="input-group" style="max-width:250px;">
+              <span id="budgetCurrencyPrefix" class="input-group-text" style="background:#F4F8FE;color:var(--primary);border:1px solid var(--border-glass);font-weight:700;">₹</span>
+              <input type="number" id="customBudgetInput" class="form-control fw-bold" min="100" max="10000000" step="1" placeholder="e.g. 5000" required />
+            </div>
+            <button type="submit" id="updateBudgetBtn" class="btn-ai-primary btn-sm">Update Budget &amp; Recalculate</button>
+          </form>
+        </div>
+        <div id="budgetAdjustError" class="alert alert-danger d-none mt-2 mb-0 py-2 small"></div>
+        <div id="budgetPaymentStatusBar" class="mt-3 pt-3 d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-top:1px solid var(--border-glass);">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="small fw-semibold text-muted-custom">Payment Status:</span>
+            <span id="budgetPaymentStatusPill" class="status-pill status-unpaid">Unpaid</span>
+            <span id="budgetPaidAmountHint" class="small text-muted-custom"></span>
+          </div>
+          <a id="budgetPayLink" href="/payment" class="btn-ai-outline btn-sm">Pay Full Amount →</a>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="glass-card glass-card-hover kpi-card"><div class="text-muted-custom fw-medium">Customer's Total Budget</div><div id="kpiAvailable" class="kpi-value text-cyan">—</div></div>
+        <div class="glass-card glass-card-hover kpi-card"><div class="text-muted-custom fw-medium">Estimated Total Expenses</div><div id="kpiEstimated" class="kpi-value">—</div></div>
+        <div class="glass-card glass-card-hover kpi-card"><div class="text-muted-custom fw-medium">Remaining Budget</div><div id="kpiRemaining" class="kpi-value">—</div></div>
+        <div class="glass-card glass-card-hover kpi-card"><div class="text-muted-custom fw-medium">Budget Utilization</div><div id="kpiUtilization" class="kpi-value text-purple">—</div></div>
+      </div>
+
+      <!-- Charts -->
+      <div class="dashboard-charts-grid">
+        <div class="glass-card p-4 h-100">
+          <h5 class="fw-bold mb-3">Category-Wise Cost Breakdown</h5>
+          <div class="chart-container-lg"><canvas id="budgetBarChart"></canvas></div>
+        </div>
+        <div class="glass-card p-4 h-100">
+          <h5 class="fw-bold mb-3">Budget Utilization Share</h5>
+          <div class="chart-container-lg"><canvas id="budgetPieChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Breakdown Table & Suggestions -->
+      <div class="dashboard-bottom-grid">
+        <div class="glass-card p-4">
+          <h5 class="fw-bold mb-3">Detailed Cost Allocations</h5>
+          <div class="table-responsive">
+            <table class="table-dark-glass">
+              <thead><tr><th>Category</th><th>Estimated Cost</th><th>Share</th><th>Rationale</th></tr></thead>
+              <tbody id="budgetTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="glass-card p-4 h-100">
+          <h5 class="fw-bold mb-3 text-cyan">Cost Optimization &amp; Savings Suggestions</h5>
+          <ul id="optimizationList" class="d-flex flex-column gap-3 ps-3 mb-0"></ul>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script>
+    let barChart, pieChart;
+
+    async function loadBudget(eventId) {
+      const alertBox = document.getElementById("overrunAlert");
+      if (!eventId) {
+        alertBox.className = "alert alert-info mb-4";
+        alertBox.innerHTML = `No events found yet. <a href="/create-event" class="alert-link">Create an event</a> to view AI budget analytics.`;
+        alertBox.classList.remove("d-none");
+        document.getElementById("budgetTableBody").innerHTML = "";
+        return;
+      }
+      const data = await apiFetch(`/api/events/${eventId}/budget`);
+      const b = data.budget;
+
+      if (!b) {
+        alertBox.className = "alert alert-info mb-4";
+        alertBox.textContent = "Budget plan not generated yet. Go to AI Agents and click Execute All Agents.";
+        alertBox.classList.remove("d-none");
+        document.getElementById("budgetTableBody").innerHTML = "";
+        return;
+      }
+
+      const cur = b.currency || "INR";
+      const symMap = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
+      document.getElementById("budgetCurrencyPrefix").textContent = symMap[cur] || cur;
+      document.getElementById("customBudgetInput").value = Math.round(Number(b.available_budget || 0) * 100) / 100;
+      document.getElementById("budgetTierBadge").textContent = (b.budget_tier && b.budget_tier.label) ? b.budget_tier.label : "Custom Plan";
+      document.getElementById("kpiAvailable").textContent = formatMoney(b.available_budget, cur);
+      document.getElementById("kpiEstimated").textContent = formatMoney(b.total_estimated_cost, cur);
+      const remEl = document.getElementById("kpiRemaining");
+      remEl.textContent = formatMoney(b.remaining_budget, cur);
+      remEl.style.color = b.is_over_budget ? "#DC2626" : "#16A34A";
+      const utilPct = b.utilization_percent ?? (b.available_budget > 0 ? Math.round((b.total_estimated_cost / b.available_budget) * 1000) / 10 : 0);
+      document.getElementById("kpiUtilization").textContent = `${utilPct}%`;
+
+      const payStatus = normalizePaymentStatus(data.payment_status || (data.event && data.event.payment_status) || "Unpaid");
+      const payPill = document.getElementById("budgetPaymentStatusPill");
+      payPill.textContent = payStatus;
+      payPill.className = `status-pill ${paymentPillClass(payStatus)}`;
+      const paidAmtHint = document.getElementById("budgetPaidAmountHint");
+      paidAmtHint.textContent = payStatus === "Fully Paid"
+        ? `• 100% Full Payment Verified (${formatMoney(data.paid_amount || b.total_estimated_cost, cur)})`
+        : `• Full Payable Amount: ${formatMoney(b.total_estimated_cost, cur)}`;
+      const payLink = document.getElementById("budgetPayLink");
+      payLink.href = `/payment?event_id=${eventId}`;
+      payLink.textContent = payStatus === "Fully Paid" ? "View Official Receipt →" : "Pay Full Amount →";
+
+      if (b.is_over_budget) {
+        alertBox.className = "alert alert-danger mb-4";
+        alertBox.textContent = b.notes || `Budget overrun detected by ${formatMoney(b.overrun_amount, cur)}!`;
+        alertBox.classList.remove("d-none");
+      } else {
+        alertBox.classList.add("d-none");
+      }
+
+      const cats = b.categories || [];
+      document.getElementById("budgetTableBody").innerHTML = cats.map((c) => `
+        <tr>
+          <td class="fw-semibold">${escapeHtml(c.name)}</td>
+          <td class="text-cyan fw-semibold">${formatMoney(c.estimated_cost, cur)}</td>
+          <td>${c.percentage}%</td>
+          <td class="small text-muted-custom">${escapeHtml(c.rationale)}</td>
+        </tr>
+      `).join("");
+
+      const tips = [...(b.savings_opportunities || []), ...(b.optimization_suggestions || [])];
+      document.getElementById("optimizationList").innerHTML = tips.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+
+      if (barChart) barChart.destroy();
+      barChart = new Chart(document.getElementById("budgetBarChart"), {
+        type: "bar",
+        data: {
+          labels: cats.map((c) => c.name),
+          datasets: [{ label: `Estimated Cost (${cur})`, data: cats.map((c) => c.estimated_cost), backgroundColor: "#2563EB", borderRadius: 8 }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#142D4E", font: { size: 14 } } } },
+          scales: { x: { ticks: { color: "#475569", font: { size: 13 } }, grid: { color: "rgba(20,45,78,0.08)" } }, y: { ticks: { color: "#475569", font: { size: 13 } }, grid: { color: "rgba(20,45,78,0.08)" } } },
+        },
+      });
+
+      if (pieChart) pieChart.destroy();
+      pieChart = new Chart(document.getElementById("budgetPieChart"), {
+        type: "doughnut",
+        data: {
+          labels: cats.map((c) => c.name),
+          datasets: [{ data: cats.map((c) => c.estimated_cost), backgroundColor: ["#2563EB", "#06B6D4", "#0EA5E9", "#1D4ED8", "#38BDF8", "#102747", "#60A5FA"], borderWidth: 0 }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { color: "#142D4E", font: { size: 14 }, padding: 14 } } },
+        },
+      });
+    }
+
+    let currentEventId = null;
+
+    document.getElementById("budgetAdjustForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentEventId) return;
+      const errEl = document.getElementById("budgetAdjustError");
+      const btn = document.getElementById("updateBudgetBtn");
+      errEl.classList.add("d-none");
+      const newBudget = Number(document.getElementById("customBudgetInput").value);
+      if (!Number.isFinite(newBudget) || newBudget < 100 || newBudget > 10000000) {
+        errEl.textContent = "Please enter a budget between ₹100 and ₹1,00,00,000 (1 Crore).";
+        errEl.classList.remove("d-none");
+        return;
+      }
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Recalculating...`;
+      try {
+        await apiFetch(`/api/events/${currentEventId}/replan`, {
+          method: "POST",
+          body: JSON.stringify({ budget: newBudget, change_reason: "Customer adjusted event budget on Budget Dashboard" }),
+        });
+        await loadBudget(currentEventId);
+        showToast("Budget and all 7 AI agents updated automatically!", "success");
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("d-none");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Update Budget & Recalculate";
+      }
+    });
+
+    (async () => {
+      await initAppShell("budget");
+      await populateEventSelector(document.getElementById("eventSelector"), (id) => {
+        currentEventId = id;
+        return loadBudget(id);
+      });
+      registerRealtimeSync(() => {
+        if (currentEventId) loadBudget(currentEventId);
+      }, 8000);
+    })();
+  </script>
+</body>
+</html>

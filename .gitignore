@@ -1,0 +1,33 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases, uploads & generated reports
+instance/
+*.db
+*.sqlite
+*.sqlite3
+backend/reports/generated/
+
+# Duplicate local backup folders & zip archives
+run/
+*.zip
+
+# Frontend / OS artifacts
+node_modules/
+dist/
+build/
+.DS_Store
+Thumbs.db

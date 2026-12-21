@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full Event Payment — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <style>
+    .domain-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.55rem;
+    }
+    .domain-tab-btn {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-glass);
+      background: #F4F8FE;
+      color: #142D4E;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+    .domain-tab-btn:hover {
+      border-color: var(--secondary);
+      background: #EFF6FF;
+      transform: translateY(-1px);
+    }
+    .domain-tab-btn.active {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(6, 182, 212, 0.14));
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.14);
+    }
+    .domain-row-clickable {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .domain-row-clickable:hover,
+    .domain-row-clickable.active-domain-row {
+      background: rgba(6, 182, 212, 0.1) !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button id="mobileMenuBtn" class="btn-ai-outline btn-sm mobile-menu-btn"><i data-lucide="menu"></i></button>
+          <div>
+            <h4 class="fw-bold mb-0">Event Checkout — Full &amp; Domain-Wise UPI QR Payment</h4>
+            <div class="text-muted-custom">Pay the complete event cost or click any domain (Venue, Food, Decoration, Music, Photography, Gifts) for its dedicated UPI QR code</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <select id="eventSelector" class="form-select form-select-sm" style="min-width:250px;"></select>
+          <a href="/" class="btn-ai-outline btn-sm">Back to Home</a>
+        </div>
+      </div>
+
+      <div id="notPlannedAlert" class="alert alert-warning d-none mb-4"></div>
+
+      <div id="paymentContent" class="dashboard-bottom-grid">
+        <!-- Left Column: Event Summary, Official Receipt, Clickable Domain Breakdown & Payment History -->
+        <div class="d-flex flex-column gap-4">
+          <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+              <div>
+                <span id="payEventType" class="badge-cyan mb-2 d-inline-block">Event</span>
+                <h4 id="payEventTitle" class="fw-bold mb-1">Select an Event</h4>
+                <div id="payEventMeta" class="text-muted-custom">—</div>
+              </div>
+              <div class="d-flex gap-2 align-items-center flex-wrap">
+                <span id="payEventIdBadge" class="badge-ai">Event #—</span>
+                <span id="payOrderStatusBadge" class="status-pill status-unpaid">Unpaid</span>
+              </div>
+            </div>
+
+            <div class="dashboard-charts-grid mb-0" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
+              <div class="p-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+                <div class="text-muted-custom small">Final Event Cost (100% Full Payment)</div>
+                <div id="payBudgetEst" class="kpi-value text-cyan" style="font-size:28px;">—</div>
+              </div>
+              <div class="p-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+                <div class="text-muted-custom small">Current Payment Status</div>
+                <div class="mt-2"><span id="payStatusCardPill" class="status-pill status-unpaid">Unpaid</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Official Payment Receipt (Visible automatically once status is Fully Paid) -->
+          <div id="verifiedReceiptCard" class="glass-card p-4 d-none" style="border-color:#86EFAC;background:#FFFFFF;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <div>
+                <span class="badge-cyan mb-1 d-inline-block">Official Payment Receipt</span>
+                <h5 class="fw-bold mb-0">Payment Verified</h5>
+              </div>
+              <span class="status-pill status-fully-paid">Fully Paid</span>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <div class="p-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+                  <div class="small text-muted-custom">Transaction ID</div>
+                  <div id="rcptTxId" class="fw-bold">—</div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+                  <div class="small text-muted-custom">Amount Paid</div>
+                  <div id="rcptAmount" class="fw-bold text-cyan">—</div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+                  <div class="small text-muted-custom">Event Details</div>
+                  <div id="rcptEventDetails" class="small fw-semibold">—</div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+                  <div class="small text-muted-custom">Payment Date</div>
+                  <div id="rcptPayDate" class="small fw-semibold">—</div>
+                </div>
+              </div>
+            </div>
+            <button type="button" id="downloadReceiptInlineBtn" class="btn-ai-primary btn-sm w-100">
+              <i data-lucide="file-check" style="width:16px;"></i> Download Verified Receipt PDF
+            </button>
+          </div>
+
+          <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+              <h5 class="fw-bold mb-0">Final Event Cost Breakdown — Click a Domain to Pay</h5>
+              <span class="badge-cyan">6 Domain QR Sections</span>
+            </div>
+            <div class="small text-muted-custom mb-3">Click any section below to load that domain's dedicated UPI QR code, payee details, and payment submission form.</div>
+            <div class="table-responsive">
+              <table class="table-dark-glass">
+                <thead><tr><th>Domain / Category</th><th>Cost</th><th>Share</th><th>Status</th><th>QR</th></tr></thead>
+                <tbody id="payCategoriesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass-card p-4">
+            <h5 class="fw-bold mb-3">Payment History</h5>
+            <div id="paymentHistoryBox" class="d-flex flex-column gap-2 text-muted-custom">No payments submitted yet.</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Domain Selector + Dedicated UPI QR Display + Proof Submission -->
+        <div class="glass-card p-4 p-lg-5 h-100">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <span id="activeDomainBadge" class="badge-cyan">Single-Transaction Full Payment</span>
+            <button type="button" id="toggleQrSourceBtn" class="btn-ai-outline btn-sm py-1 px-2" style="font-size:12px;">
+              Show Original Uploaded QR
+            </button>
+          </div>
+          <h4 id="activeDomainHeading" class="fw-bold mb-1">Complete Your Full Event Payment</h4>
+          <p id="activeDomainSubtitle" class="text-muted-custom mb-3">
+            Choose <strong>Full Event</strong> or click any of the <strong>6 separate domain sections</strong> below to view its dedicated QR code and submit payment proof.
+          </p>
+
+          <!-- Interactive Section Tabs: Full Event + 6 Domains -->
+          <div id="domainSelectorGrid" class="domain-selector-grid mb-4"></div>
+
+          <!-- QR Code Display Card -->
+          <div class="p-4 rounded-4 mb-4 text-center" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+            <div id="qrImageWrapper" class="d-none">
+              <div class="d-inline-block p-3 bg-white rounded-4 shadow-sm mb-3">
+                <img id="merchantQrImage" src="" alt="Dynamic UPI QR Code" class="img-fluid" style="max-width:250px;width:100%;height:auto;display:block;border-radius:8px;" />
+              </div>
+              <div class="mt-1">
+                <div id="qrAmountCaption" class="text-muted-custom small">Final Payable Amount (100% Full Cost)</div>
+                <div id="qrAmountDisplay" class="fw-bold text-cyan" style="font-size:28px;">—</div>
+                <div id="qrPayeeLabel" class="small fw-semibold mt-1 d-none" style="color:#142D4E;"></div>
+                <div id="qrScanHint" class="small text-muted-custom mt-1">Scan using Google Pay, PhonePe, or Paytm — exact amount fills automatically</div>
+              </div>
+              <div id="upiDeepLinkWrap" class="d-none mt-3">
+                <a id="upiDeepLinkBtn" href="#" class="btn-ai-outline btn-sm">
+                  <i data-lucide="smartphone" style="width:16px;"></i> Open in UPI App (Amount Pre-filled)
+                </a>
+              </div>
+            </div>
+
+            <div id="qrMissingNotice" class="alert alert-warning mb-0 small text-start d-none">
+              <strong>QR Code Image Not Configured Yet:</strong> Upload a QR code image in the Admin Payment Verification dashboard.
+            </div>
+
+            <!-- Copy UPI ID Option (Shown ONLY when UPI ID is available) -->
+            <div id="copyUpiSection" class="d-none mt-3 pt-3" style="border-top:1px solid var(--border-glass);">
+              <div id="copyUpiLabel" class="small text-muted-custom mb-2">Merchant UPI ID</div>
+              <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                <code id="merchantUpiText" class="px-3 py-2 rounded-3 text-cyan fw-semibold" style="background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.35);font-size:15px;"></code>
+                <button type="button" id="copyUpiBtn" class="btn-ai-outline btn-sm">
+                  <i data-lucide="copy" style="width:16px;"></i> Copy UPI ID
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Instructions -->
+          <div class="p-3 rounded-3 mb-4" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+            <div class="fw-bold mb-2" style="color:#142D4E;"><i data-lucide="info" style="width:17px;" class="me-1 text-cyan"></i> Payment Instructions</div>
+            <ol class="mb-0 ps-3 text-muted-custom" style="line-height:1.8;">
+              <li>Open <strong>Google Pay</strong>, <strong>PhonePe</strong>, or <strong>Paytm</strong>.</li>
+              <li>Scan the <strong id="instrDomainName">Full Event</strong> <strong>UPI QR code</strong> displayed above.</li>
+              <li>Verify the payee and exact payable amount (<strong id="instrAmountLabel" class="text-cyan">—</strong>).</li>
+              <li>Complete the payment, upload the screenshot below, and click <strong id="instrBtnLabel">Pay Full Amount</strong>.</li>
+            </ol>
+          </div>
+
+          <div id="payErrorBox" class="alert alert-danger d-none mb-3"></div>
+          <div id="payFailedBox" class="alert alert-danger d-none mb-3"></div>
+          <div id="payAwaitingBox" class="alert alert-info d-none mb-3" style="background:#ECFEFF;border-color:#A5F3FC;color:#0E7490;"></div>
+          <div id="payPaidBox" class="alert alert-success d-none mb-3" style="background:#DCFCE7;border-color:#86EFAC;color:#166534;"></div>
+
+          <form id="paymentForm" enctype="multipart/form-data">
+            <input type="hidden" id="selectedDomainKeyInput" value="full" />
+            <div class="mb-3 p-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+              <label class="form-label fw-semibold mb-1" id="payableAmountLabel" for="payableAmountInput">Complete Final Event Cost (Single Full Payment)</label>
+              <input type="number" id="payableAmountInput" class="form-control fw-bold" step="0.01" min="0" readonly required />
+              <div id="payableAmountHelp" class="small text-muted-custom mt-1">100% of final event cost paid in one transaction, or switch to any domain tab above to pay domain-by-domain.</div>
+            </div>
+
+            <div class="mb-3 p-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+              <label class="form-label fw-semibold" for="paymentScreenshotInput">Upload Payment Screenshot (Mandatory — PNG, JPG, JPEG, WEBP) *</label>
+              <input type="file" id="paymentScreenshotInput" class="form-control" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" required />
+              <div id="screenshotPreviewWrap" class="mt-3 d-none">
+                <div class="d-flex align-items-start gap-3 flex-wrap">
+                  <img id="screenshotPreviewImg" src="" alt="Screenshot Preview" class="rounded-3 border bg-white" style="max-height:160px;max-width:220px;object-fit:contain;" />
+                  <div class="d-flex flex-column gap-2">
+                    <div id="screenshotFileMeta" class="small text-cyan fw-semibold"></div>
+                    <div class="d-flex gap-2 flex-wrap">
+                      <button type="button" id="changeScreenshotBtn" class="btn-ai-outline btn-sm">Change Screenshot</button>
+                      <button type="button" id="removeScreenshotBtn" class="btn btn-sm btn-outline-danger rounded-3">Remove</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label" for="payerName">Billing Name *</label>
+                <input type="text" id="payerName" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="payerEmail">Billing Email *</label>
+                <input type="email" id="payerEmail" class="form-control" required />
+              </div>
+            </div>
+
+            <button type="submit" id="submitQrPaymentBtn" class="btn-ai-primary w-100">
+              <i data-lucide="shield-check" style="width:18px;"></i> Pay Full Amount
+            </button>
+          </form>
+
+          <div class="d-flex gap-2 mt-4 flex-wrap">
+            <button type="button" id="downloadReceiptBtn" class="btn-ai-outline btn-sm flex-grow-1 d-none">Download Receipt PDF</button>
+            <button type="button" id="downloadProposalPdfBtn" class="btn-ai-outline btn-sm flex-grow-1">Download Final Proposal PDF</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script>
+    let activeEventId = null;
+    let _paymentPayload = null;
+    let _selectedDomainKey = "full";
+    let _showOriginalQr = false;
+    let currentCurrency = "INR";
+    let currentUpiId = "";
+    let screenshotObjectUrl = "";
+
+    function getActiveDomainConfig() {
+      const data = _paymentPayload;
+      if (!data) return null;
+      if (_selectedDomainKey === "full") {
+        const payments = data.payments || [];
+        const fullPays = payments.filter((p) => (p.domain_key || "full") === "full");
+        const fullVerified = fullPays.find((p) => ["Fully Paid", "Paid", "Verified"].includes(p.status));
+        const fullAwaiting = fullPays.find((p) => p.status === "Awaiting Verification");
+        const orderStatus = normalizePaymentStatus(data.order_status || "Unpaid");
+        return {
+          key: "full",
+          label: "Full Event (100%)",
+          amount: Number(data.final_event_cost ?? 0),
+          upi_id: data.upi_id || "",
+          payee_name: data.payee_name || "",
+          qr_image_url: data.qr_image_url || data.static_qr_image_url || "",
+          static_qr_image_url: data.static_qr_image_url || "",
+          upi_uri: data.upi_uri || "",
+          status: (fullVerified || orderStatus === "Fully Paid")
+            ? "Fully Paid"
+            : (fullAwaiting ? "Awaiting Verification" : (fullPays[0] && fullPays[0].status === "Rejected" ? "Payment Rejected" : "Unpaid")),
+          latest_payment: fullVerified || fullAwaiting || fullPays[0] || null,
+        };
+      }
+      const doms = data.domains || [];
+      return doms.find((d) => d.key === _selectedDomainKey) || null;
+    }
+
+    function renderDomainSelectorTabs() {
+      const grid = document.getElementById("domainSelectorGrid");
+      if (!grid || !_paymentPayload) return;
+      const fullCost = Number(_paymentPayload.final_event_cost || 0);
+      const orderStatus = normalizePaymentStatus(_paymentPayload.order_status || "Unpaid");
+      const doms = _paymentPayload.domains || [];
+
+      const items = [
+        {
+          key: "full",
+          label: "Full Event (100%)",
+          amount: fullCost,
+          status: orderStatus,
+          icon: "layers",
+        },
+        ...doms,
+      ];
+
+      grid.innerHTML = items.map((d) => {
+        const activeCls = d.key === _selectedDomainKey ? "active" : "";
+        const st = normalizePaymentStatus(d.status || "Unpaid");
+        const stColor = st === "Fully Paid" ? "#16A34A" : (st === "Awaiting Verification" ? "#0284C7" : (st === "Payment Rejected" ? "#DC2626" : "#64748B"));
+        return `
+          <button type="button" class="domain-tab-btn ${activeCls}" data-domain-tab="${escapeHtml(d.key)}" onclick="selectPaymentDomain('${escapeHtml(d.key)}')">
+            <div class="d-flex align-items-center justify-content-between gap-1">
+              <span class="fw-bold" style="font-size:12.5px;line-height:1.25;">${escapeHtml(d.label)}</span>
+              <span style="width:8px;height:8px;border-radius:50%;background:${stColor};flex-shrink:0;" title="${escapeHtml(st)}"></span>
+            </div>
+            <div class="fw-semibold text-cyan" style="font-size:13px;">${formatMoney(d.amount || 0, currentCurrency)}</div>
+            <div style="font-size:11px;color:${stColor};font-weight:600;">${escapeHtml(st)}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderBreakdownTable() {
+      const tbody = document.getElementById("payCategoriesBody");
+      if (!tbody || !_paymentPayload) return;
+      const doms = _paymentPayload.domains || [];
+      if (!doms.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-muted-custom">No breakdown categories available.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = doms.map((d) => {
+        const st = normalizePaymentStatus(d.status || "Unpaid");
+        const isAct = d.key === _selectedDomainKey;
+        const disabledAttr = d.amount <= 0 ? "disabled" : "";
+        return `
+          <tr class="domain-row-clickable ${isAct ? "active-domain-row" : ""}" onclick="selectPaymentDomain('${escapeHtml(d.key)}')">
+            <td class="fw-semibold">
+              <div>${escapeHtml(d.label)}</div>
+              ${d.payee_name ? `<div class="small text-muted-custom">${escapeHtml(d.payee_name)}</div>` : ""}
+            </td>
+            <td class="text-cyan fw-semibold">${formatMoney(d.amount, currentCurrency)}</td>
+            <td>${d.share}%</td>
+            <td><span class="status-pill ${paymentPillClass(st)}" style="font-size:11.5px;">${escapeHtml(st)}</span></td>
+            <td>
+              <button type="button" class="btn ${isAct ? "btn-ai-primary" : "btn-ai-outline"} btn-sm py-1 px-2" style="font-size:12px;" ${disabledAttr} onclick="event.stopPropagation(); selectPaymentDomain('${escapeHtml(d.key)}');">
+                ${isAct ? "Showing QR" : "Show QR"}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderActiveDomainCheckout() {
+      const cfg = getActiveDomainConfig();
+      if (!cfg || !_paymentPayload) return;
+
+      const isFull = cfg.key === "full";
+      const amt = Number(cfg.amount || 0);
+      const formatted = formatMoney(amt, currentCurrency);
+      currentUpiId = cfg.upi_id || "";
+
+      document.getElementById("selectedDomainKeyInput").value = cfg.key;
+      document.getElementById("activeDomainBadge").textContent = isFull
+        ? "Single-Transaction Full Payment"
+        : `Domain QR Payment • ${cfg.label}`;
+      document.getElementById("activeDomainHeading").textContent = isFull
+        ? "Complete Your Full Event Payment"
+        : `Pay for ${cfg.label}`;
+      document.getElementById("qrAmountCaption").textContent = isFull
+        ? "Final Payable Amount (100% Full Cost)"
+        : `${cfg.label} Payable Amount`;
+      document.getElementById("qrAmountDisplay").textContent = formatted;
+      document.getElementById("instrDomainName").textContent = isFull ? "Full Event" : cfg.label;
+      document.getElementById("instrAmountLabel").textContent = formatted;
+
+      const btnLabel = isFull ? "Pay Full Amount" : `Pay ${cfg.label} (${formatted})`;
+      document.getElementById("instrBtnLabel").textContent = btnLabel;
+      document.getElementById("payableAmountLabel").textContent = isFull
+        ? "Complete Final Event Cost (Single Full Payment)"
+        : `${cfg.label} Amount (Domain Payment)`;
+      document.getElementById("payableAmountHelp").textContent = isFull
+        ? "100% of final event cost paid in one transaction — or click any domain tab above to pay individually."
+        : `Dedicated UPI QR payment for ${cfg.label}. Repeat the same procedure for the remaining domains.`;
+
+      const amtInput = document.getElementById("payableAmountInput");
+      amtInput.value = amt.toFixed(2);
+      amtInput.readOnly = true;
+
+      // QR image (Dynamic Amount-Embedded QR vs Original Uploaded QR)
+      const chosenQrUrl = _showOriginalQr
+        ? (cfg.static_qr_image_url || cfg.qr_image_url)
+        : (cfg.qr_image_url || cfg.static_qr_image_url);
+      const toggleBtn = document.getElementById("toggleQrSourceBtn");
+      if (toggleBtn) {
+        toggleBtn.textContent = _showOriginalQr ? "Show Amount-Embedded QR" : "Show Original Uploaded QR";
+        toggleBtn.classList.toggle("d-none", !(cfg.static_qr_image_url && cfg.qr_image_url && cfg.static_qr_image_url !== cfg.qr_image_url));
+      }
+
+      const qrWrap = document.getElementById("qrImageWrapper");
+      const qrMissing = document.getElementById("qrMissingNotice");
+      if (chosenQrUrl) {
+        const sep = chosenQrUrl.includes("?") ? "&" : "?";
+        document.getElementById("merchantQrImage").src = `${chosenQrUrl}${sep}_t=${Date.now()}`;
+        qrWrap.classList.remove("d-none");
+        qrMissing.classList.add("d-none");
+      } else {
+        qrWrap.classList.add("d-none");
+        qrMissing.classList.remove("d-none");
+      }
+
+      document.getElementById("qrScanHint").textContent = _showOriginalQr
+        ? `Showing original uploaded QR for ${cfg.label} — enter ${formatted} in your UPI app`
+        : `Scan using Google Pay, PhonePe, or Paytm — exact ${formatted} fills automatically`;
+
+      const payeeEl = document.getElementById("qrPayeeLabel");
+      if (cfg.payee_name || currentUpiId) {
+        payeeEl.textContent = `Payee: ${cfg.payee_name || cfg.label}${currentUpiId ? ` (${currentUpiId})` : ""}`;
+        payeeEl.classList.remove("d-none");
+      } else {
+        payeeEl.classList.add("d-none");
+      }
+
+      const upiSec = document.getElementById("copyUpiSection");
+      if (currentUpiId) {
+        document.getElementById("copyUpiLabel").textContent = isFull ? "Merchant UPI ID" : `${cfg.label} UPI ID`;
+        document.getElementById("merchantUpiText").textContent = currentUpiId;
+        upiSec.classList.remove("d-none");
+      } else {
+        upiSec.classList.add("d-none");
+      }
+
+      const deepWrap = document.getElementById("upiDeepLinkWrap");
+      const deepBtn = document.getElementById("upiDeepLinkBtn");
+      if (currentUpiId && amt > 0) {
+        const title = `${(document.getElementById("payEventTitle").textContent || "Event").slice(0, 25)} - ${cfg.label}`.slice(0, 48);
+        const payeeLabel = cfg.payee_name || cfg.label;
+        deepBtn.href = cfg.upi_uri || `upi://pay?pa=${encodeURIComponent(currentUpiId)}&pn=${encodeURIComponent(payeeLabel)}&am=${amt.toFixed(2)}&cu=${encodeURIComponent(currentCurrency)}&tn=${encodeURIComponent(title)}`;
+        deepWrap.classList.remove("d-none");
+      } else {
+        deepWrap.classList.add("d-none");
+      }
+
+      // Status banners & Submit button state for the selected domain/full option
+      const st = normalizePaymentStatus(cfg.status || "Unpaid");
+      const paidBanner = document.getElementById("payPaidBox");
+      const failedBanner = document.getElementById("payFailedBox");
+      const awaitingBanner = document.getElementById("payAwaitingBox");
+      const submitBtn = document.getElementById("submitQrPaymentBtn");
+
+      submitBtn.innerHTML = `<i data-lucide="shield-check" style="width:18px;"></i> ${escapeHtml(btnLabel)}`;
+
+      const isPaid = st === "Fully Paid";
+      const isAwaiting = st === "Awaiting Verification";
+      const isRejected = st === "Payment Rejected" || st === "Rejected";
+
+      if (isPaid) {
+        paidBanner.innerHTML = `<strong>${escapeHtml(cfg.label.toUpperCase())}: FULLY PAID</strong> — Verified payment of ${formatted}.`;
+        paidBanner.classList.remove("d-none");
+        failedBanner.classList.add("d-none");
+        awaitingBanner.classList.add("d-none");
+      } else if (isAwaiting && cfg.latest_payment) {
+        paidBanner.classList.add("d-none");
+        failedBanner.classList.add("d-none");
+        awaitingBanner.innerHTML = `<strong>${escapeHtml(cfg.label.toUpperCase())}: AWAITING VERIFICATION</strong> — Proof <code>${escapeHtml(cfg.latest_payment.transaction_ref)}</code> (${formatMoney(cfg.latest_payment.amount, cfg.latest_payment.currency)}) is pending Admin verification.`;
+        awaitingBanner.classList.remove("d-none");
+      } else if (isRejected && cfg.latest_payment) {
+        paidBanner.classList.add("d-none");
+        awaitingBanner.classList.add("d-none");
+        failedBanner.innerHTML = `<strong>${escapeHtml(cfg.label.toUpperCase())} REJECTED</strong> — ${escapeHtml(cfg.latest_payment.rejection_reason || "Transaction could not be verified.")} Please submit a valid payment screenshot below.`;
+        failedBanner.classList.remove("d-none");
+      } else {
+        paidBanner.classList.add("d-none");
+        failedBanner.classList.add("d-none");
+        awaitingBanner.classList.add("d-none");
+      }
+
+      const eventFullyPaid = normalizePaymentStatus(_paymentPayload.order_status || "Unpaid") === "Fully Paid";
+      submitBtn.disabled = !_paymentPayload.planning_completed || isPaid || isAwaiting || eventFullyPaid || amt <= 0;
+
+      renderDomainSelectorTabs();
+      renderBreakdownTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.selectPaymentDomain = function selectPaymentDomain(domainKey) {
+      _selectedDomainKey = domainKey || "full";
+      document.getElementById("payErrorBox").classList.add("d-none");
+      renderActiveDomainCheckout();
+    };
+
+    document.getElementById("toggleQrSourceBtn").addEventListener("click", () => {
+      _showOriginalQr = !_showOriginalQr;
+      renderActiveDomainCheckout();
+    });
+
+    function clearScreenshotSelection() {
+      const inputEl = document.getElementById("paymentScreenshotInput");
+      inputEl.value = "";
+      if (screenshotObjectUrl) {
+        URL.revokeObjectURL(screenshotObjectUrl);
+        screenshotObjectUrl = "";
+      }
+      document.getElementById("screenshotPreviewImg").src = "";
+      document.getElementById("screenshotFileMeta").textContent = "";
+      document.getElementById("screenshotPreviewWrap").classList.add("d-none");
+    }
+
+    document.getElementById("paymentScreenshotInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const errBox = document.getElementById("payErrorBox");
+      if (!file) {
+        clearScreenshotSelection();
+        return;
+      }
+      const allowed = /\.(png|jpe?g|webp)$/i;
+      if (!allowed.test(file.name)) {
+        clearScreenshotSelection();
+        errBox.textContent = "Only PNG, JPG, JPEG, and WEBP screenshot images are allowed.";
+        errBox.classList.remove("d-none");
+        return;
+      }
+      errBox.classList.add("d-none");
+      if (screenshotObjectUrl) URL.revokeObjectURL(screenshotObjectUrl);
+      screenshotObjectUrl = URL.createObjectURL(file);
+      document.getElementById("screenshotPreviewImg").src = screenshotObjectUrl;
+      document.getElementById("screenshotFileMeta").textContent = `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+      document.getElementById("screenshotPreviewWrap").classList.remove("d-none");
+    });
+
+    document.getElementById("changeScreenshotBtn").addEventListener("click", () => {
+      document.getElementById("paymentScreenshotInput").click();
+    });
+    document.getElementById("removeScreenshotBtn").addEventListener("click", clearScreenshotSelection);
+
+    document.getElementById("copyUpiBtn").addEventListener("click", async () => {
+      if (!currentUpiId) return;
+      try {
+        await navigator.clipboard.writeText(currentUpiId);
+        showToast(`Copied UPI ID: ${currentUpiId}`, "success");
+      } catch (_) {
+        showToast("Copy failed—please copy the UPI ID manually.", "warning");
+      }
+    });
+
+    async function loadPayment(eventId) {
+      activeEventId = eventId;
+      const warnBox = document.getElementById("notPlannedAlert");
+      const content = document.getElementById("paymentContent");
+
+      if (!eventId) {
+        warnBox.className = "alert alert-info mb-4";
+        warnBox.innerHTML = `No events found yet. <a href="/create-event" class="alert-link">Plan an event</a> first.`;
+        warnBox.classList.remove("d-none");
+        content.classList.add("d-none");
+        return;
+      }
+
+      const data = await apiFetch(`/api/events/${eventId}/payment`);
+      _paymentPayload = data;
+      const ev = data.event;
+      currentCurrency = ev.currency || "INR";
+
+      document.getElementById("payEventType").textContent = ev.event_type;
+      document.getElementById("payEventTitle").textContent = ev.title;
+      document.getElementById("payEventMeta").textContent = `${ev.event_date} (${formatTime12h(ev.event_time)}) • ${ev.location} • ${ev.attendees} attendees`;
+      document.getElementById("payEventIdBadge").textContent = `Event #${ev.id}`;
+
+      const orderStatus = normalizePaymentStatus(data.order_status || "Unpaid");
+      const statusEl = document.getElementById("payOrderStatusBadge");
+      statusEl.textContent = orderStatus;
+      statusEl.className = `status-pill ${paymentPillClass(orderStatus)}`;
+
+      const statusCardPill = document.getElementById("payStatusCardPill");
+      statusCardPill.textContent = orderStatus;
+      statusCardPill.className = `status-pill ${paymentPillClass(orderStatus)}`;
+
+      if (!data.planning_completed) {
+        warnBox.className = "alert alert-warning mb-4";
+        warnBox.innerHTML = `Event planning is not completed yet for <strong>${escapeHtml(ev.title)}</strong>. <a href="/create-event?event_id=${eventId}" class="alert-link">Complete all workflow stages first</a> before making payment.`;
+        warnBox.classList.remove("d-none");
+      } else {
+        warnBox.classList.add("d-none");
+      }
+
+      content.classList.remove("d-none");
+      document.getElementById("payBudgetEst").textContent = formatMoney(data.final_event_cost || 0, currentCurrency);
+
+      const payments = data.payments || [];
+      const verifiedPay = data.latest_verified_payment || payments.find((p) => ["Fully Paid", "Paid", "Verified"].includes(p.status));
+      const isAnyVerified = Boolean(verifiedPay) || orderStatus === "Fully Paid";
+
+      document.getElementById("downloadReceiptBtn").classList.toggle("d-none", !isAnyVerified);
+      const rcptCard = document.getElementById("verifiedReceiptCard");
+      if (isAnyVerified && verifiedPay) {
+        document.getElementById("rcptTxId").textContent = verifiedPay.transaction_ref || "—";
+        document.getElementById("rcptAmount").textContent = formatMoney(verifiedPay.amount, verifiedPay.currency || currentCurrency);
+        document.getElementById("rcptEventDetails").textContent = `${ev.title} (${verifiedPay.domain_label || "Full Event Payment"}) • ${ev.event_date}`;
+        document.getElementById("rcptPayDate").textContent = formatDateTime(verifiedPay.payment_date || verifiedPay.verified_at || verifiedPay.created_at);
+        rcptCard.classList.remove("d-none");
+      } else {
+        rcptCard.classList.add("d-none");
+      }
+
+      const histBox = document.getElementById("paymentHistoryBox");
+      if (!payments.length) {
+        histBox.innerHTML = `<div class="text-muted-custom">No payment submissions recorded yet.</div>`;
+      } else {
+        histBox.innerHTML = payments.map((p) => {
+          const pStatus = normalizePaymentStatus(p.status);
+          const borderCol = pStatus === "Fully Paid" ? "rgba(22,163,74,0.45)" : (pStatus === "Rejected" ? "rgba(220,38,38,0.45)" : "rgba(6,182,212,0.45)");
+          const dLabel = p.domain_label || "Full Event Payment";
+          return `
+            <div class="p-3 rounded-3 d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:#F4F8FE;border:1px solid ${borderCol};">
+              <div>
+                <div class="fw-bold" style="color:#142D4E;">${escapeHtml(p.transaction_ref)} • <span class="text-cyan">${escapeHtml(dLabel)}</span></div>
+                <div class="small text-muted-custom">${formatDateTime(p.payment_date || p.created_at)} • ${escapeHtml(p.payment_method)}</div>
+                ${p.rejection_reason ? `<div class="small text-danger mt-1">Rejection reason: ${escapeHtml(p.rejection_reason)}</div>` : ""}
+                ${p.screenshot_url ? `<a href="${p.screenshot_url}" target="_blank" class="small text-cyan d-inline-block mt-1">View Uploaded Screenshot</a>` : ""}
+              </div>
+              <div class="text-end">
+                <div class="fw-bold text-cyan">${formatMoney(p.amount, p.currency)}</div>
+                <span class="status-pill ${paymentPillClass(pStatus)}">${escapeHtml(pStatus)}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Check URL ?domain= query param on first load
+      const qDom = new URLSearchParams(window.location.search).get("domain");
+      if (qDom && (qDom === "full" || (data.domains || []).some((d) => d.key === qDom))) {
+        _selectedDomainKey = qDom;
+      }
+
+      renderActiveDomainCheckout();
+    }
+
+    document.getElementById("paymentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeEventId) return;
+      const errBox = document.getElementById("payErrorBox");
+      const awaitingBox = document.getElementById("payAwaitingBox");
+      const btn = document.getElementById("submitQrPaymentBtn");
+      errBox.classList.add("d-none");
+      awaitingBox.classList.add("d-none");
+
+      const fileEl = document.getElementById("paymentScreenshotInput");
+      if (!fileEl.files || !fileEl.files[0]) {
+        errBox.textContent = "Please upload your payment screenshot (PNG, JPG, JPEG, or WEBP) before submitting.";
+        errBox.classList.remove("d-none");
+        return;
+      }
+
+      const domKey = document.getElementById("selectedDomainKeyInput").value || "full";
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Submitting Payment Proof...`;
+
+      try {
+        const fd = new FormData();
+        fd.append("domain_key", domKey);
+        fd.append("payment_plan", domKey === "full" ? "full_payment" : "domain_payment");
+        fd.append("amount", document.getElementById("payableAmountInput").value);
+        fd.append("payer_name", document.getElementById("payerName").value.trim());
+        fd.append("payer_email", document.getElementById("payerEmail").value.trim());
+        fd.append("screenshot", fileEl.files[0]);
+
+        const res = await apiFetch(`/api/events/${activeEventId}/payment/submit`, {
+          method: "POST",
+          body: fd,
+        });
+        showToast(`${res.payment.domain_label || "Payment"} proof submitted!`, "success");
+        clearScreenshotSelection();
+        await loadPayment(activeEventId);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("d-none");
+        renderActiveDomainCheckout();
+      }
+    });
+
+    async function downloadReceiptPdf() {
+      const res = await apiFetch(`/api/reports/generate/${activeEventId}`, {
+        method: "POST",
+        body: JSON.stringify({ report_type: "receipt" }),
+      });
+      window.location.href = res.report.download_url;
+    }
+
+    document.getElementById("downloadReceiptBtn").addEventListener("click", downloadReceiptPdf);
+    document.getElementById("downloadReceiptInlineBtn").addEventListener("click", downloadReceiptPdf);
+
+    document.getElementById("downloadProposalPdfBtn").addEventListener("click", async () => {
+      const res = await apiFetch(`/api/reports/generate/${activeEventId}`, {
+        method: "POST",
+        body: JSON.stringify({ report_type: "complete" }),
+      });
+      window.location.href = res.report.download_url;
+    });
+
+    (async () => {
+      const user = await initAppShell("payment");
+      if (user) {
+        document.getElementById("payerName").value = user.full_name || "";
+        document.getElementById("payerEmail").value = user.email || "";
+      }
+      await populateEventSelector(document.getElementById("eventSelector"), (id) => loadPayment(id));
+      registerRealtimeSync(() => {
+        if (activeEventId) loadPayment(activeEventId);
+      }, 10000);
+    })();
+  </script>
+</body>
+</html>

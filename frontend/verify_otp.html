@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Email &amp; Mobile OTP — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body class="d-flex align-items-center justify-content-center py-5">
+  <div class="ai-bg-canvas">
+    <div class="ai-orb ai-orb-1"></div>
+    <div class="ai-orb ai-orb-2"></div>
+  </div>
+
+  <div class="container position-relative" style="z-index:1;max-width:680px;">
+    <div class="text-center mb-4">
+      <a href="/login" class="d-inline-flex align-items-center gap-2 text-white fw-bold fs-4 mb-2">
+        <span class="brand-icon-box"><i data-lucide="shield-check"></i></span>
+        <span>Agentic AI <span class="text-cyan">Event Planner</span></span>
+      </a>
+      <p class="text-muted-custom small mb-0">Two-Step Account Verification via Supabase Auth</p>
+    </div>
+
+    <div class="glass-card p-4 p-md-5">
+      <div class="d-flex gap-2 mb-4 flex-wrap">
+        <span id="badgeStep1" class="badge-cyan">1. Email OTP</span>
+        <span id="badgeStep2" class="badge-ai">2. Mobile SMS OTP</span>
+        <span id="badgeStatus" class="status-pill status-Pending ms-auto">Pending Verification</span>
+      </div>
+
+      <div id="otpErrorBox" class="alert alert-danger d-none py-2 small"></div>
+      <div id="otpInfoBox" class="alert alert-info d-none py-2 small" style="background:#ECFEFF;border-color:var(--secondary);color:#0E7490;"></div>
+
+      <!-- STEP 1: EMAIL OTP -->
+      <section id="emailOtpSection">
+        <h4 class="fw-bold mb-1">Verify Email Address</h4>
+        <p class="text-muted-custom mb-3">
+          Enter the verification code sent to <strong id="maskedEmailLabel" class="text-cyan">—</strong>.
+          Codes expire shortly and are subject to attempt and resend limits.
+        </p>
+        <form id="emailOtpForm" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="emailOtpInput">Email Verification Code (OTP)</label>
+            <input type="text" id="emailOtpInput" class="form-control text-center fw-bold fs-4" placeholder="Enter code from your email" autocomplete="one-time-code" required />
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button type="submit" id="verifyEmailBtn" class="btn-ai-primary flex-grow-1">
+              <i data-lucide="mail-check" style="width:18px;"></i> Verify Email OTP
+            </button>
+            <button type="button" id="resendEmailBtn" class="btn-ai-outline">
+              Resend Code
+            </button>
+          </div>
+          <div id="emailCooldownHint" class="small text-muted-custom mt-2"></div>
+        </form>
+      </section>
+
+      <!-- STEP 2: MOBILE SMS OTP -->
+      <section id="smsOtpSection" class="d-none">
+        <h4 class="fw-bold mb-1">Verify Mobile Number</h4>
+        <p class="text-muted-custom mb-3">
+          Enter the SMS verification code sent via Supabase &amp; Twilio to <strong id="maskedPhoneLabel" class="text-cyan">—</strong>.
+        </p>
+        <div id="smsDeliveryStatus" class="small text-muted-custom mb-3"></div>
+        <form id="smsOtpForm" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="smsOtpInput">Mobile SMS OTP Code</label>
+            <input type="text" id="smsOtpInput" class="form-control text-center fw-bold fs-4" placeholder="Enter SMS OTP code" autocomplete="one-time-code" required />
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button type="submit" id="verifySmsBtn" class="btn-ai-primary flex-grow-1">
+              <i data-lucide="smartphone" style="width:18px;"></i> Verify Mobile OTP &amp; Continue
+            </button>
+            <button type="button" id="resendSmsBtn" class="btn-ai-outline">
+              Resend SMS OTP
+            </button>
+          </div>
+          <div id="smsCooldownHint" class="small text-muted-custom mt-2"></div>
+        </form>
+      </section>
+
+      <div class="d-flex justify-content-between mt-4 pt-3 small text-muted-custom" style="border-top:1px solid var(--border-glass);">
+        <a href="/register" class="text-cyan">Update registration details</a>
+        <a href="/login" class="text-muted-custom">Back to Sign In</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script>
+    lucide.createIcons();
+
+    function showErr(msg) {
+      const box = document.getElementById("otpErrorBox");
+      box.textContent = msg;
+      box.classList.remove("d-none");
+    }
+    function clearAlerts() {
+      document.getElementById("otpErrorBox").classList.add("d-none");
+    }
+    function showInfo(msg) {
+      const box = document.getElementById("otpInfoBox");
+      box.textContent = msg;
+      box.classList.remove("d-none");
+    }
+
+    function updateCooldownButton(btnId, hintId, challenge) {
+      const btn = document.getElementById(btnId);
+      const hint = document.getElementById(hintId);
+      if (!challenge || !challenge.resend_available_at) return;
+      const targetMs = new Date(challenge.resend_available_at + "Z").getTime();
+      const tick = () => {
+        const rem = Math.ceil((targetMs - Date.now()) / 1000);
+        if (rem > 0) {
+          btn.disabled = true;
+          btn.textContent = `Resend in ${rem}s`;
+          hint.textContent = `Security cooldown active (${rem}s remaining). Attempts used: ${challenge.attempts_used || 0}/${challenge.max_attempts || 5}.`;
+          setTimeout(tick, 1000);
+        } else {
+          btn.disabled = false;
+          btn.textContent = "Resend Code";
+          hint.textContent = `Attempts used: ${challenge.attempts_used || 0}/${challenge.max_attempts || 5}.`;
+        }
+      };
+      tick();
+    }
+
+    function applyVerificationView(state) {
+      document.getElementById("maskedEmailLabel").textContent = state.masked_email || "—";
+      document.getElementById("maskedPhoneLabel").textContent = state.masked_phone || "—";
+      document.getElementById("badgeStatus").textContent = state.account_status || "Pending Verification";
+
+      if (state.verified) {
+        window.location.href = state.next_url || "/dashboard";
+        return;
+      }
+      if (state.email_verified) {
+        document.getElementById("emailOtpSection").classList.add("d-none");
+        document.getElementById("smsOtpSection").classList.remove("d-none");
+        document.getElementById("badgeStep1").textContent = "1. Email Verified ✓";
+        document.getElementById("badgeStep2").className = "badge-cyan";
+        updateCooldownButton("resendSmsBtn", "smsCooldownHint", state.sms_challenge);
+      } else {
+        document.getElementById("emailOtpSection").classList.remove("d-none");
+        document.getElementById("smsOtpSection").classList.add("d-none");
+        updateCooldownButton("resendEmailBtn", "emailCooldownHint", state.email_challenge);
+      }
+    }
+
+    (async () => {
+      try {
+        const state = await apiFetch("/api/auth/verification/status");
+        applyVerificationView(state);
+      } catch (err) {
+        showErr(err.message);
+      }
+    })();
+
+    document.getElementById("emailOtpForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlerts();
+      const btn = document.getElementById("verifyEmailBtn");
+      btn.disabled = true;
+      try {
+        const res = await apiFetch("/api/auth/otp/email/verify", {
+          method: "POST",
+          body: JSON.stringify({ otp: document.getElementById("emailOtpInput").value.trim() }),
+        });
+        showInfo(res.sms_dispatch_error
+          ? `Email verified! Note on SMS: ${res.sms_dispatch_error}`
+          : res.message);
+        if (res.sms_delivery_info && res.sms_delivery_info.delivery_status) {
+          document.getElementById("smsDeliveryStatus").textContent =
+            `Provider delivery status: ${res.sms_delivery_info.delivery_status} (${res.sms_delivery_info.note || ""})`;
+        }
+        const st = await apiFetch("/api/auth/verification/status");
+        applyVerificationView(st);
+      } catch (err) {
+        showErr(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("resendEmailBtn").addEventListener("click", async () => {
+      clearAlerts();
+      try {
+        const res = await apiFetch("/api/auth/otp/email/resend", { method: "POST", body: JSON.stringify({}) });
+        showInfo(res.message);
+        updateCooldownButton("resendEmailBtn", "emailCooldownHint", res.challenge);
+      } catch (err) {
+        showErr(err.message);
+      }
+    });
+
+    document.getElementById("smsOtpForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlerts();
+      const btn = document.getElementById("verifySmsBtn");
+      btn.disabled = true;
+      try {
+        const res = await apiFetch("/api/auth/otp/sms/verify", {
+          method: "POST",
+          body: JSON.stringify({ otp: document.getElementById("smsOtpInput").value.trim() }),
+        });
+        showInfo(res.message);
+        window.location.href = res.redirect_url || "/dashboard";
+      } catch (err) {
+        showErr(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("resendSmsBtn").addEventListener("click", async () => {
+      clearAlerts();
+      try {
+        const res = await apiFetch("/api/auth/otp/sms/resend", { method: "POST", body: JSON.stringify({}) });
+        showInfo(res.message);
+        updateCooldownButton("resendSmsBtn", "smsCooldownHint", res.challenge);
+      } catch (err) {
+        showErr(err.message);
+      }
+    });
+  </script>
+</body>
+</html>

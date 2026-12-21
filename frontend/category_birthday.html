@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday &amp; Milestone Galas — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body class="py-4">
+  <div class="ai-bg-canvas"><div class="ai-orb ai-orb-1"></div><div class="ai-orb ai-orb-2"></div></div>
+
+  <div class="container-fluid px-4 px-xl-5 position-relative" style="z-index:1;">
+    <div class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <a href="/" class="btn-ai-outline btn-sm">← Back to Home</a>
+        <div>
+          <h4 class="fw-bold mb-0">Birthday &amp; Milestone Galas Planner</h4>
+          <div class="text-muted-custom">Personalized party themes, custom cakes, buffet catering &amp; entertainment</div>
+        </div>
+      </div>
+      <a href="/dashboard" class="btn-ai-outline btn-sm">Dashboard</a>
+    </div>
+
+    <div class="dashboard-bottom-grid mb-4">
+      <div class="glass-card p-4 p-lg-5">
+        <span class="badge-cyan mb-3 d-inline-block">Celebration Details</span>
+        <div id="catErrorBox" class="alert alert-danger d-none mb-3"></div>
+        <form id="birthdayForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="personName">Person's Name *</label>
+              <input type="text" id="personName" class="form-control" placeholder="e.g. Aarav / Priya &amp; Rohan" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="occasionType">Birthday or Anniversary *</label>
+              <select id="occasionType" class="form-select" required>
+                <option value="Birthday">Birthday Celebration</option>
+                <option value="Milestone Birthday">Milestone Birthday Gala (18th / 25th / 50th)</option>
+                <option value="Anniversary">Wedding / Corporate Anniversary</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="eventDate">Event Date *</label>
+              <input type="date" id="eventDate" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="attendees">Number of Guests *</label>
+              <input type="number" id="attendees" class="form-control" min="1" value="90" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="durationHours">Duration (Hours)</label>
+              <input type="number" id="durationHours" class="form-control" min="1" step="0.5" value="4" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="budget">Budget (₹100 – ₹1,00,00,000) *</label>
+              <input type="number" id="budget" class="form-control" min="100" max="10000000" step="1" value="140000" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="currency">Currency</label>
+              <select id="currency" class="form-select">
+                <option value="INR">INR (₹)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="location">Venue / City *</label>
+              <input type="text" id="location" class="form-control" placeholder="e.g. SkyLounge Banquet" value="SkyLounge Banquet Hall" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="themePreferences">Theme Preferences</label>
+              <input type="text" id="themePreferences" class="form-control" placeholder="e.g. Starry Neon Glow / Pastel Garden" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="cakeRequirements">Cake Requirements</label>
+              <input type="text" id="cakeRequirements" class="form-control" placeholder="e.g. 3-tier Belgian chocolate custom theme cake" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="decorationPreferences">Decoration</label>
+              <input type="text" id="decorationPreferences" class="form-control" placeholder="e.g. Balloon garland arch, neon name sign, fairy-lit photo wall" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="cateringPreferences">Catering</label>
+              <input type="text" id="cateringPreferences" class="form-control" placeholder="e.g. Gourmet finger foods, live pasta station, mocktail bar &amp; dinner buffet" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="entertainment">Photography and Entertainment</label>
+              <input type="text" id="entertainment" class="form-control" placeholder="e.g. Candid photographer, 360° photo booth, live DJ &amp; emcee games" />
+            </div>
+          </div>
+          <button type="submit" id="generatePlanBtn" class="btn-ai-primary mt-4 w-100">
+            <i data-lucide="sparkles" style="width:18px;"></i> Generate Event Plan
+          </button>
+        </form>
+      </div>
+
+      <div class="d-flex flex-column gap-4">
+        <div class="img-overlay-card glass-card" style="height:310px;">
+          <img src="/static/assets/images/birthday-party.jpg" alt="Birthday Celebration" />
+          <div class="img-overlay-scrim">
+            <span class="badge-ai align-self-start mb-2">Milestone Celebration AI</span>
+            <h5 class="fw-bold mb-1">Memorable Party Experience</h5>
+            <span class="text-muted-custom">Custom cake &amp; theme styling, lounge seating, DJ &amp; photo booth.</span>
+          </div>
+        </div>
+        <div class="glass-card p-4 flex-grow-1">
+          <h5 class="fw-bold mb-3">Personalized Party Plan</h5>
+          <ul class="text-muted-custom ps-3 d-flex flex-column gap-2 mb-0">
+            <li>Theme-aligned decor, cake &amp; catering cost estimation</li>
+            <li>Lounge seating, photo booth &amp; AV resource breakdown</li>
+            <li>Recommended party decorators, caterers &amp; photographers</li>
+            <li>Welcome-to-cake-cutting schedule &amp; Payment checkout</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="generatedPlanDashboard" class="d-none"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/auth_gate.js"></script>
+  <script src="/assets/js/category_planner.js"></script>
+  <script>
+    initCategoryPage("birthday-galas", "birthdayForm", () => ({
+      person_name: document.getElementById("personName").value.trim(),
+      occasion_type: document.getElementById("occasionType").value,
+      event_date: document.getElementById("eventDate").value,
+      attendees: Number(document.getElementById("attendees").value),
+      duration_hours: Number(document.getElementById("durationHours").value),
+      budget: Number(document.getElementById("budget").value),
+      currency: document.getElementById("currency").value,
+      location: document.getElementById("location").value.trim(),
+      theme_preferences: document.getElementById("themePreferences").value.trim(),
+      cake_requirements: document.getElementById("cakeRequirements").value.trim(),
+      decoration_preferences: document.getElementById("decorationPreferences").value.trim(),
+      catering_preferences: document.getElementById("cateringPreferences").value.trim(),
+      entertainment: document.getElementById("entertainment").value.trim(),
+    }));
+  </script>
+</body>
+</html>

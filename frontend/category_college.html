@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College Fests &amp; Symposiums — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body class="py-4">
+  <div class="ai-bg-canvas"><div class="ai-orb ai-orb-1"></div><div class="ai-orb ai-orb-2"></div></div>
+
+  <div class="container-fluid px-4 px-xl-5 position-relative" style="z-index:1;">
+    <div class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <a href="/" class="btn-ai-outline btn-sm">← Back to Home</a>
+        <div>
+          <h4 class="fw-bold mb-0">College Fests &amp; Symposiums Planner</h4>
+          <div class="text-muted-custom">Customized multi-stage campus event, hackathon, schedule &amp; logistics planning</div>
+        </div>
+      </div>
+      <a href="/dashboard" class="btn-ai-outline btn-sm">Dashboard</a>
+    </div>
+
+    <div class="dashboard-bottom-grid mb-4">
+      <div class="glass-card p-4 p-lg-5">
+        <span class="badge-cyan mb-3 d-inline-block">College Event Requirements</span>
+        <div id="catErrorBox" class="alert alert-danger d-none mb-3"></div>
+        <form id="collegeForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="collegeName">College Name *</label>
+              <input type="text" id="collegeName" class="form-control" placeholder="e.g. RV College of Engineering" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="eventName">Event Name *</label>
+              <input type="text" id="eventName" class="form-control" placeholder="e.g. TechNova National Fest 2026" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="eventDate">Event Date *</label>
+              <input type="date" id="eventDate" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="participantsCount">Number of Participants *</label>
+              <input type="number" id="participantsCount" class="form-control" min="1" value="300" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="expectedAudience">Expected Audience *</label>
+              <input type="number" id="expectedAudience" class="form-control" min="1" value="600" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="durationHours">Event Duration (Hours) *</label>
+              <input type="number" id="durationHours" class="form-control" min="1" step="0.5" value="8" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="budget">Total Budget (₹100 – ₹1,00,00,000) *</label>
+              <input type="number" id="budget" class="form-control" min="100" max="10000000" step="1" value="350000" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="currency">Currency</label>
+              <select id="currency" class="form-select">
+                <option value="INR">INR (₹)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="numberOfStages">Number of Stages *</label>
+              <input type="number" id="numberOfStages" class="form-control" min="1" max="15" value="2" required />
+            </div>
+            <div class="col-md-8">
+              <label class="form-label" for="venueDetails">Venue Details *</label>
+              <input type="text" id="venueDetails" class="form-control" placeholder="e.g. Main Campus Auditorium &amp; Open Quadrangle" required />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="technicalRequirements">Technical Requirements</label>
+              <input type="text" id="technicalRequirements" class="form-control" placeholder="e.g. Stage LED wall, dual projectors, gigabit hackathon Wi-Fi, 6 wireless mics" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="foodAccommodation">Food and Accommodation Requirements</label>
+              <input type="text" id="foodAccommodation" class="form-control" placeholder="e.g. Student lunch boxes, evening snacks &amp; hostel accommodation for 80 outstation participants" />
+            </div>
+          </div>
+          <button type="submit" id="generatePlanBtn" class="btn-ai-primary mt-4 w-100">
+            <i data-lucide="sparkles" style="width:18px;"></i> Generate Event Plan
+          </button>
+        </form>
+      </div>
+
+      <div class="d-flex flex-column gap-4">
+        <div class="img-overlay-card glass-card" style="height:310px;">
+          <img src="/static/assets/images/college-fest.jpg" alt="College Fest Auditorium" />
+          <div class="img-overlay-scrim">
+            <span class="badge-ai align-self-start mb-2">Campus &amp; Tech Symposium AI</span>
+            <h5 class="fw-bold mb-1">Tailored Campus Orchestration</h5>
+            <span class="text-muted-custom">Multi-stage schedules, AV planning &amp; student resource estimation.</span>
+          </div>
+        </div>
+        <div class="glass-card p-4 flex-grow-1">
+          <h5 class="fw-bold mb-3">What Our AI Generates Here</h5>
+          <ul class="text-muted-custom ps-3 d-flex flex-column gap-2 mb-0">
+            <li>Stage-scaled AV, volunteer &amp; accommodation resource breakdown</li>
+            <li>Budget allocation with explicit overrun warnings &amp; cost savings</li>
+            <li>Full fest schedule followed by automatic checkout summary</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="generatedPlanDashboard" class="d-none"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/auth_gate.js"></script>
+  <script src="/assets/js/category_planner.js"></script>
+  <script>
+    initCategoryPage("college-fests", "collegeForm", () => ({
+      college_name: document.getElementById("collegeName").value.trim(),
+      event_name: document.getElementById("eventName").value.trim(),
+      event_date: document.getElementById("eventDate").value,
+      participants_count: Number(document.getElementById("participantsCount").value),
+      expected_audience: Number(document.getElementById("expectedAudience").value),
+      duration_hours: Number(document.getElementById("durationHours").value),
+      budget: Number(document.getElementById("budget").value),
+      currency: document.getElementById("currency").value,
+      number_of_stages: Number(document.getElementById("numberOfStages").value),
+      venue_details: document.getElementById("venueDetails").value.trim(),
+      technical_requirements: document.getElementById("technicalRequirements").value.trim(),
+      food_accommodation: document.getElementById("foodAccommodation").value.trim(),
+    }));
+  </script>
+</body>
+</html>

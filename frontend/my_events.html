@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Events — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button id="mobileMenuBtn" class="btn-ai-outline btn-sm mobile-menu-btn"><i data-lucide="menu"></i></button>
+          <div>
+            <h4 class="fw-bold mb-0">My Events &amp; Re-Planning</h4>
+            <div class="small text-muted-custom">Manage saved events, modify constraints, trigger automatic re-planning, and compare versions</div>
+          </div>
+        </div>
+        <a href="/create-event" class="btn-ai-primary btn-sm"><i data-lucide="plus-circle" style="width:16px;"></i> New Event</a>
+      </div>
+
+      <div id="eventsGrid" class="cards-grid-3">
+        <div class="text-muted-custom">Loading your events...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit & Replan Modal -->
+  <div class="modal fade" id="replanModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content glass-card text-white border-secondary">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title fw-bold">Modify Requirements &amp; Auto Re-Plan</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="replanForm">
+          <div class="modal-body">
+            <input type="hidden" id="editEventId" />
+            <div class="row g-3">
+              <div class="col-md-7">
+                <label class="form-label">Event Name</label>
+                <input type="text" id="editTitle" class="form-control" required />
+              </div>
+              <div class="col-md-5">
+                <label class="form-label">Event Type</label>
+                <select id="editType" class="form-select">
+                  <option value="College Fest">College Fest</option>
+                  <option value="Technical Symposium">Technical Symposium</option>
+                  <option value="Workshop">Workshop</option>
+                  <option value="Conference">Conference</option>
+                  <option value="Corporate Meeting">Corporate Meeting</option>
+                  <option value="Wedding">Wedding</option>
+                  <option value="Birthday">Birthday</option>
+                  <option value="Music Concert">Music Concert</option>
+                  <option value="Seminar">Seminar</option>
+                  <option value="Charity Event">Charity Event</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Available Budget</label>
+                <input type="number" id="editBudget" class="form-control" min="100" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Attendees</label>
+                <input type="number" id="editAttendees" class="form-control" min="1" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Duration (Hours)</label>
+                <input type="number" id="editDuration" class="form-control" min="0.5" step="0.5" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Event Date</label>
+                <input type="date" id="editDate" class="form-control" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Start Time (12-Hour AM/PM)</label>
+                <div class="input-group">
+                  <select id="editTimeHour" class="form-select"></select>
+                  <span class="input-group-text" style="background:#F4F8FE;color:var(--primary);border:1px solid var(--border-glass);font-weight:700;">:</span>
+                  <select id="editTimeMinute" class="form-select"></select>
+                  <select id="editTimePeriod" class="form-select"></select>
+                </div>
+                <input type="hidden" id="editTime" value="09:30 AM" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Location</label>
+                <input type="text" id="editLocation" class="form-control" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Reason for Re-Planning</label>
+                <input type="text" id="editReason" class="form-control" placeholder="e.g. Increased attendee capacity &amp; adjusted budget" />
+              </div>
+            </div>
+            <div id="replanComparisonBox" class="mt-3 p-3 rounded-3 d-none" style="background:rgba(0,194,255,0.08);border:1px solid var(--border-glow);"></div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn-ai-outline btn-sm" data-bs-dismiss="modal">Close</button>
+            <button type="submit" id="replanSubmitBtn" class="btn-ai-primary btn-sm">
+              <i data-lucide="refresh-cw" style="width:15px;"></i> Save &amp; Re-Plan Impacted Agents
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Version History Modal -->
+  <div class="modal fade" id="versionsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content glass-card text-white border-secondary">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title fw-bold">Plan Version History &amp; Comparisons</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div id="versionsBody" class="modal-body d-flex flex-column gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script>
+    let allEvents = [];
+    let replanModal, versionsModal;
+    let _loadingEvents = false;
+
+    async function refreshEventsList() {
+      if (_loadingEvents) return;
+      _loadingEvents = true;
+      try {
+        const data = await apiFetch("/api/events");
+        allEvents = data.events || [];
+        const grid = document.getElementById("eventsGrid");
+
+        if (!allEvents.length) {
+          grid.innerHTML = `
+            <div class="glass-card p-5 text-center" style="grid-column:1/-1;">
+              <h5 class="fw-bold">No Events Saved Yet</h5>
+              <p class="text-muted-custom mb-3">Create an event to trigger our Coordinator Agent and specialized planning modules.</p>
+              <a href="/create-event" class="btn-ai-primary">Create First Event</a>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = allEvents.map((ev) => {
+          const payStatus = normalizePaymentStatus(ev.payment_status || ev.order_status || "Unpaid");
+          return `
+          <div class="glass-card glass-card-hover overflow-hidden h-100 d-flex flex-column">
+            <div class="img-overlay-card" style="height:210px;border-radius:0;border:none;">
+              <img src="${getCategoryImage(ev.event_type)}" alt="${escapeHtml(ev.event_type)}" />
+              <div class="img-overlay-scrim">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+                  <span class="badge-cyan">${escapeHtml(ev.event_type)}</span>
+                  <div class="d-flex align-items-center gap-1">
+                    <span class="status-pill ${paymentPillClass(payStatus)}">${escapeHtml(payStatus)}</span>
+                    <span class="status-pill status-${ev.status}">${ev.status} • v${ev.current_version}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 flex-grow-1 d-flex flex-column">
+              <h5 class="fw-bold mb-1">${escapeHtml(ev.title)}</h5>
+              <div class="text-muted-custom mb-2">${ev.event_date} (${formatTime12h(ev.event_time)}) • ${escapeHtml(ev.location)}</div>
+              <p class="text-muted-custom flex-grow-1">${escapeHtml(ev.description).slice(0, 125)}...</p>
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 py-2 px-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+                <span>Guests: <strong>${ev.attendees}</strong></span>
+                <span>Budget: <strong class="text-cyan">${formatMoney(ev.budget, ev.currency)}</strong></span>
+                <span>Payment: <strong class="${payStatus === "Fully Paid" ? "text-success" : "text-cyan"}">${escapeHtml(payStatus)}</strong></span>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="/ai-planner?event_id=${ev.id}" onclick="setActiveEventId(${ev.id})" class="btn-ai-primary btn-sm flex-grow-1">AI Customizer</a>
+                <a href="/payment?event_id=${ev.id}" onclick="setActiveEventId(${ev.id})" class="btn-ai-outline btn-sm">${payStatus === "Fully Paid" ? "Receipt" : "Pay Full Amount"}</a>
+                <a href="/create-event?event_id=${ev.id}" onclick="setActiveEventId(${ev.id})" class="btn-ai-outline btn-sm">Workflow</a>
+                <a href="/agents?event_id=${ev.id}" onclick="setActiveEventId(${ev.id})" class="btn-ai-outline btn-sm" title="AI Agents Monitor">Agents</a>
+                <button class="btn-ai-outline btn-sm" onclick="openReplan(${ev.id})" title="Edit & Re-Plan"><i data-lucide="refresh-cw" style="width:16px;"></i> Re-Plan</button>
+                <button class="btn-ai-outline btn-sm" onclick="openVersions(${ev.id})" title="Version History"><i data-lucide="history" style="width:16px;"></i></button>
+                <button class="btn btn-sm btn-outline-danger rounded-3" onclick="deleteEvent(${ev.id})" title="Delete"><i data-lucide="trash-2" style="width:16px;"></i></button>
+              </div>
+            </div>
+          </div>`;
+        }).join("");
+        if (window.lucide) lucide.createIcons();
+      } finally {
+        _loadingEvents = false;
+      }
+    }
+
+    async function loadEvents() {
+      await initAppShell("my-events");
+      replanModal = new bootstrap.Modal(document.getElementById("replanModal"));
+      versionsModal = new bootstrap.Modal(document.getElementById("versionsModal"));
+      await refreshEventsList();
+      registerRealtimeSync(() => refreshEventsList(), 8000);
+    }
+
+    function openReplan(id) {
+      const ev = allEvents.find((e) => e.id === id);
+      if (!ev) return;
+      document.getElementById("editEventId").value = ev.id;
+      document.getElementById("editTitle").value = ev.title;
+      document.getElementById("editType").value = ev.event_type;
+      document.getElementById("editBudget").value = ev.budget;
+      document.getElementById("editAttendees").value = ev.attendees;
+      document.getElementById("editDuration").value = ev.duration_hours;
+      document.getElementById("editDate").value = ev.event_date;
+      populate12HourPicker("editTimeHour", "editTimeMinute", "editTimePeriod", "editTime", ev.event_time || "09:30 AM");
+      document.getElementById("editLocation").value = ev.location;
+      document.getElementById("editReason").value = "";
+      document.getElementById("replanComparisonBox").classList.add("d-none");
+      replanModal.show();
+    }
+
+    document.getElementById("replanForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = Number(document.getElementById("editEventId").value);
+      const btn = document.getElementById("replanSubmitBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Re-planning...`;
+      try {
+        const res = await apiFetch(`/api/events/${id}/replan`, {
+          method: "POST",
+          body: JSON.stringify({
+            title: document.getElementById("editTitle").value.trim(),
+            event_type: document.getElementById("editType").value,
+            budget: Number(document.getElementById("editBudget").value),
+            attendees: Number(document.getElementById("editAttendees").value),
+            duration_hours: Number(document.getElementById("editDuration").value),
+            event_date: document.getElementById("editDate").value,
+            event_time: formatTime12h(document.getElementById("editTime").value || "09:30 AM"),
+            location: document.getElementById("editLocation").value.trim(),
+            change_reason: document.getElementById("editReason").value.trim() || "Updated event constraints",
+          }),
+        });
+        const comp = res.result.comparison || {};
+        const compBox = document.getElementById("replanComparisonBox");
+        compBox.innerHTML = `
+          <div class="fw-bold text-cyan mb-1">Re-Planning Complete (v${res.result.version})</div>
+          <div class="small">${escapeHtml(comp.summary || "Plan updated.")}</div>
+          <div class="small text-muted-custom mt-1">Re-executed agents: ${(res.result.agents_executed || []).join(", ")}</div>
+        `;
+        compBox.classList.remove("d-none");
+        showToast(`Event re-planned to v${res.result.version}!`, "success");
+        await refreshEventsList();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="refresh-cw" style="width:15px;"></i> Save &amp; Re-Plan Impacted Agents`;
+        lucide.createIcons();
+      }
+    });
+
+    async function openVersions(id) {
+      const data = await apiFetch(`/api/events/${id}/versions`);
+      const versions = data.versions || [];
+      const body = document.getElementById("versionsBody");
+      if (!versions.length) {
+        body.innerHTML = `<div class="text-muted-custom">No version snapshots yet. Run AI agents first.</div>`;
+      } else {
+        body.innerHTML = versions.map((v) => {
+          const snap = v.plan_snapshot || {};
+          const comp = v.comparison_summary || {};
+          return `
+            <div class="p-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="badge-ai">Version v${v.version_number}</span>
+                <span class="small text-muted-custom">${formatDateTime(v.created_at)}</span>
+              </div>
+              <div class="fw-semibold mb-1">${escapeHtml(v.change_reason)}</div>
+              <div class="small text-muted-custom mb-2">${escapeHtml(comp.summary || "")}</div>
+              <div class="d-flex flex-wrap gap-3 small">
+                <span>Est. Cost: <strong>${snap.total_estimated_cost ?? "—"}</strong></span>
+                <span>Resources: <strong>${snap.resource_items_count ?? "—"}</strong></span>
+                <span>Schedule Tasks: <strong>${snap.schedule_tasks_count ?? "—"}</strong></span>
+                <span>Mode: <strong class="text-cyan">${snap.generation_mode || "fallback"}</strong></span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      versionsModal.show();
+    }
+
+    async function deleteEvent(id) {
+      const ev = allEvents.find((e) => e.id === id);
+      const title = ev ? ev.title : `Event #${id}`;
+      if (!confirm(`Delete event "${title}" and all its generated plans?`)) return;
+      await apiFetch(`/api/events/${id}`, { method: "DELETE" });
+      showToast("Event deleted.", "info");
+      refreshEventsList();
+    }
+
+    loadEvents();
+  </script>
+</body>
+</html>

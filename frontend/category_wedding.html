@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weddings &amp; Receptions — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body class="py-4">
+  <div class="ai-bg-canvas"><div class="ai-orb ai-orb-1"></div><div class="ai-orb ai-orb-2"></div></div>
+
+  <div class="container-fluid px-4 px-xl-5 position-relative" style="z-index:1;">
+    <div class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <a href="/" class="btn-ai-outline btn-sm">← Back to Home</a>
+        <div>
+          <h4 class="fw-bold mb-0">Weddings &amp; Receptions Planner</h4>
+          <div class="text-muted-custom">Bespoke floral themes, banquet catering, photo-cinema &amp; ceremony timelines</div>
+        </div>
+      </div>
+      <a href="/dashboard" class="btn-ai-outline btn-sm">Dashboard</a>
+    </div>
+
+    <div class="dashboard-bottom-grid mb-4">
+      <div class="glass-card p-4 p-lg-5">
+        <span class="badge-cyan mb-3 d-inline-block">Wedding &amp; Reception Details</span>
+        <div id="catErrorBox" class="alert alert-danger d-none mb-3"></div>
+        <form id="weddingForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="ceremonyType">Wedding or Reception *</label>
+              <select id="ceremonyType" class="form-select" required>
+                <option value="Wedding Ceremony">Wedding Ceremony</option>
+                <option value="Wedding Reception">Wedding Reception</option>
+                <option value="Wedding & Reception">Wedding &amp; Reception Full Celebration</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="eventDate">Event Date *</label>
+              <input type="date" id="eventDate" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="attendees">Number of Guests *</label>
+              <input type="number" id="attendees" class="form-control" min="1" value="350" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="budget">Total Budget (₹100 – ₹1,00,00,000) *</label>
+              <input type="number" id="budget" class="form-control" min="100" max="10000000" step="1" value="850000" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="currency">Currency</label>
+              <select id="currency" class="form-select">
+                <option value="INR">INR (₹)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="weddingTheme">Wedding Theme *</label>
+              <input type="text" id="weddingTheme" class="form-control" placeholder="e.g. Royal Lavender &amp; Ivory Floral" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="durationHours">Duration (Hours)</label>
+              <input type="number" id="durationHours" class="form-control" min="2" step="0.5" value="6" required />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="decorationPreferences">Decoration Preferences</label>
+              <input type="text" id="decorationPreferences" class="form-control" placeholder="e.g. Fresh floral mandap arch, crystal chandeliers, candlelit tables" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="cateringPreferences">Catering Preferences</label>
+              <input type="text" id="cateringPreferences" class="form-control" placeholder="e.g. Royal multi-cuisine buffet, live chaat counter, gourmet mithai &amp; dessert bar" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="photographyVideography">Photography &amp; Videography</label>
+              <input type="text" id="photographyVideography" class="form-control" placeholder="e.g. 2 candid photographers, 4K drone cinema film, same-day highlight edit" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="venueRequirements">Venue Requirements *</label>
+              <input type="text" id="venueRequirements" class="form-control" placeholder="e.g. Grand banquet hall + outdoor lawn with bridal suite &amp; valet parking" required />
+            </div>
+          </div>
+          <button type="submit" id="generatePlanBtn" class="btn-ai-primary mt-4 w-100">
+            <i data-lucide="sparkles" style="width:18px;"></i> Generate Event Plan
+          </button>
+        </form>
+      </div>
+
+      <div class="d-flex flex-column gap-4">
+        <div class="img-overlay-card glass-card" style="height:310px;">
+          <img src="/static/assets/images/wedding-stage.jpg" alt="Wedding Banquet Hall" />
+          <div class="img-overlay-scrim">
+            <span class="badge-ai align-self-start mb-2">Luxury Wedding AI</span>
+            <h5 class="fw-bold mb-1">Harmonized Celebration Planning</h5>
+            <span class="text-muted-custom">Themed floral decor, feast allocations, photo-cinema crew &amp; guest seating.</span>
+          </div>
+        </div>
+        <div class="glass-card p-4 flex-grow-1">
+          <h5 class="fw-bold mb-3">Included Wedding Modules</h5>
+          <ul class="text-muted-custom ps-3 d-flex flex-column gap-2 mb-0">
+            <li>Banquet hall, floral decor &amp; photo/cinema budget breakdown</li>
+            <li>Round-table dining, VIP lounge &amp; stage floral resource checklist</li>
+            <li>Ceremony-to-reception timeline &amp; instant payment flow</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="generatedPlanDashboard" class="d-none"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/auth_gate.js"></script>
+  <script src="/assets/js/category_planner.js"></script>
+  <script>
+    initCategoryPage("weddings", "weddingForm", () => ({
+      ceremony_type: document.getElementById("ceremonyType").value,
+      event_date: document.getElementById("eventDate").value,
+      attendees: Number(document.getElementById("attendees").value),
+      budget: Number(document.getElementById("budget").value),
+      currency: document.getElementById("currency").value,
+      wedding_theme: document.getElementById("weddingTheme").value.trim(),
+      duration_hours: Number(document.getElementById("durationHours").value),
+      decoration_preferences: document.getElementById("decorationPreferences").value.trim(),
+      catering_preferences: document.getElementById("cateringPreferences").value.trim(),
+      photography_videography: document.getElementById("photographyVideography").value.trim(),
+      venue_requirements: document.getElementById("venueRequirements").value.trim(),
+    }));
+  </script>
+</body>
+</html>

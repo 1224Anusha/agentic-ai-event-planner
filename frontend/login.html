@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Event Planning Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body class="py-4">
+  <div class="ai-bg-canvas">
+    <div class="ai-orb ai-orb-1"></div>
+    <div class="ai-orb ai-orb-2"></div>
+  </div>
+
+  <!-- Minimal Official Top Bar -->
+  <nav class="navbar py-3 position-relative" style="z-index:10;border-bottom:1px solid rgba(255,255,255,0.12);background:#102747;">
+    <div class="container-fluid px-4 px-xl-5 d-flex justify-content-between align-items-center">
+      <a href="/login" class="navbar-brand d-flex align-items-center gap-3 text-white fw-bold fs-5">
+        <span class="brand-icon-box"><i data-lucide="sparkles"></i></span>
+        <span>Event Planning <span class="text-cyan">Studio</span></span>
+      </a>
+      <div class="d-flex gap-2">
+        <a href="/register" id="topRegisterLink" class="btn-ai-outline btn-sm">Create Account</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid px-4 px-xl-5 py-5 position-relative" style="z-index:1;">
+    <div class="row align-items-center justify-content-center g-5 mx-auto" style="max-width:1240px;">
+      <!-- Official Sign-In Card -->
+      <div class="col-lg-5">
+        <div class="glass-card p-4 p-md-5">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div data-robot-slot data-robot-variant="compact" data-robot-width="64" data-robot-height="64" style="flex-shrink:0;"></div>
+            <div>
+              <h2 class="fw-bold mb-0" style="font-size:28px;">Sign In</h2>
+              <div class="text-muted-custom">Access your AI event planning workspace</div>
+            </div>
+          </div>
+
+          <div id="loginError" class="alert alert-danger d-none py-2"></div>
+
+          <form id="loginForm" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="email">Verified Email or Mobile Number</label>
+              <input type="text" id="email" class="form-control" placeholder="you@example.com or +919876543210" required />
+            </div>
+            <div class="mb-2">
+              <label class="form-label" for="password">Password</label>
+              <input type="password" id="password" class="form-control" placeholder="Enter password" required />
+            </div>
+            <div class="d-flex justify-content-end mb-4">
+              <a href="/forgot-password" class="small text-cyan">Forgot password?</a>
+            </div>
+            <button type="submit" id="loginBtn" class="btn-ai-primary w-100">
+              <i data-lucide="log-in" style="width:18px;"></i> Sign In
+            </button>
+          </form>
+
+          <div class="text-center mt-4 text-muted-custom">
+            Don't have an account? <a href="/register" id="inlineRegisterLink" class="text-cyan fw-semibold">Register here</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Event Category Selection (Triggers Login Popup if Unauthenticated) -->
+      <div class="col-lg-7">
+        <div class="glass-card p-4 p-md-5">
+          <span class="badge-cyan mb-2 d-inline-block">Event Categories</span>
+          <h3 class="fw-bold mb-2" style="font-size:28px;">Choose an Event to Plan</h3>
+          <p class="text-muted-custom mb-4">
+            Select any event category below. You will be prompted to sign in and then redirected straight to your chosen planner.
+          </p>
+          <div class="cards-grid-2">
+            <a href="/category/college-fests" data-event-label="College Fests & Symposiums" class="glass-card glass-card-hover p-3 d-flex align-items-center gap-3 event-auth-guard">
+              <img src="/static/assets/images/college-fest.jpg" alt="College Fests" style="width:68px;height:56px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+              <div>
+                <div class="fw-bold">College Fests &amp; Symposiums</div>
+                <div class="small text-muted-custom">Stages, tech &amp; campus fests</div>
+              </div>
+            </a>
+            <a href="/category/corporate-summits" data-event-label="Corporate Summits & Seminars" class="glass-card glass-card-hover p-3 d-flex align-items-center gap-3 event-auth-guard">
+              <img src="/static/assets/images/corporate-seminar.jpg" alt="Corporate Summits" style="width:68px;height:56px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+              <div>
+                <div class="fw-bold">Corporate Summits &amp; Seminars</div>
+                <div class="small text-muted-custom">Keynotes, halls &amp; catering</div>
+              </div>
+            </a>
+            <a href="/category/weddings" data-event-label="Weddings & Receptions" class="glass-card glass-card-hover p-3 d-flex align-items-center gap-3 event-auth-guard">
+              <img src="/static/assets/images/wedding-stage.jpg" alt="Weddings" style="width:68px;height:56px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+              <div>
+                <div class="fw-bold">Weddings &amp; Receptions</div>
+                <div class="small text-muted-custom">Themes, decor &amp; photography</div>
+              </div>
+            </a>
+            <a href="/category/music-concerts" data-event-label="Live Music Concerts" class="glass-card glass-card-hover p-3 d-flex align-items-center gap-3 event-auth-guard">
+              <img src="/static/assets/images/music-concert.jpg" alt="Music Concerts" style="width:68px;height:56px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+              <div>
+                <div class="fw-bold">Live Music Concerts</div>
+                <div class="small text-muted-custom">Sound rigs, lighting &amp; security</div>
+              </div>
+            </a>
+            <a href="/category/birthday-galas" data-event-label="Birthday & Milestone Galas" class="glass-card glass-card-hover p-3 d-flex align-items-center gap-3 event-auth-guard">
+              <img src="/static/assets/images/birthday-party.jpg" alt="Birthday Galas" style="width:68px;height:56px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+              <div>
+                <div class="fw-bold">Birthday &amp; Milestone Galas</div>
+                <div class="small text-muted-custom">Themes, cake &amp; entertainment</div>
+              </div>
+            </a>
+            <a href="/category/catering-decor-venues" data-event-label="Catering, Decor & Venues" class="glass-card glass-card-hover p-3 d-flex align-items-center gap-3 event-auth-guard">
+              <img src="/static/assets/images/catering-buffet.jpg" alt="Catering Decor Venues" style="width:68px;height:56px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+              <div>
+                <div class="fw-bold">Catering, Decor &amp; Venues</div>
+                <div class="small text-muted-custom">Food, floral &amp; banquet services</div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/robot3d.js"></script>
+  <script src="/assets/js/auth_gate.js"></script>
+  <script>
+    lucide.createIcons();
+    const params = new URLSearchParams(window.location.search);
+    const nextUrl = sanitizeNextUrl(params.get("next") || "/dashboard");
+    if (nextUrl !== "/dashboard" && nextUrl !== "/") {
+      document.getElementById("topRegisterLink").href = `/register?next=${encodeURIComponent(nextUrl)}`;
+      document.getElementById("inlineRegisterLink").href = `/register?next=${encodeURIComponent(nextUrl)}`;
+    }
+
+    attachEventAuthGuards(".event-auth-guard");
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
+      errBox.classList.add("d-none");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Signing in...`;
+      try {
+        await apiFetch("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            identifier: document.getElementById("email").value.trim(),
+            password: document.getElementById("password").value,
+          }),
+        });
+        window.location.href = nextUrl;
+      } catch (err) {
+        if (err.data && err.data.requires_verification) {
+          errBox.innerHTML = `${escapeHtml(err.message)} <a href="/verify-otp" class="text-cyan fw-bold ms-1">Complete Verification &rarr;</a>`;
+        } else {
+          errBox.textContent = err.message;
+        }
+        errBox.classList.remove("d-none");
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="log-in" style="width:18px;"></i> Sign In`;
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

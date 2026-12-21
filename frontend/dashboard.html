@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button id="mobileMenuBtn" class="btn-ai-outline btn-sm mobile-menu-btn"><i data-lucide="menu"></i></button>
+          <div>
+            <h4 class="fw-bold mb-0">Welcome back, <span id="welcomeUserName" class="gradient-text">Organizer</span></h4>
+            <div class="small text-muted-custom">Live Event Planning &amp; Multi-Agent Control Center</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span id="liveSyncBadge" class="badge-ai">Live DB Sync</span>
+          <span id="aiModeBadge" class="badge-cyan">Checking AI Mode...</span>
+          <a href="/create-event" class="btn-ai-primary btn-sm">
+            <i data-lucide="plus-circle" style="width:16px;"></i> Create Event
+          </a>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="glass-card glass-card-hover kpi-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted-custom fw-medium">Total Events Planned</span>
+            <i data-lucide="calendar-check" class="text-cyan" style="width:24px;height:24px;"></i>
+          </div>
+          <div id="statTotalEvents" class="kpi-value">0</div>
+        </div>
+        <div class="glass-card glass-card-hover kpi-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted-custom fw-medium">Upcoming Events</span>
+            <i data-lucide="clock" class="text-purple" style="width:24px;height:24px;"></i>
+          </div>
+          <div id="statUpcomingEvents" class="kpi-value text-cyan">0</div>
+        </div>
+        <div class="glass-card glass-card-hover kpi-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted-custom fw-medium">Completed Events</span>
+            <i data-lucide="check-circle-2" style="color:var(--success);width:24px;height:24px;"></i>
+          </div>
+          <div id="statCompletedEvents" class="kpi-value">0</div>
+        </div>
+        <div class="glass-card glass-card-hover kpi-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted-custom fw-medium">Total Estimated Budget</span>
+            <i data-lucide="wallet" class="text-cyan" style="width:24px;height:24px;"></i>
+          </div>
+          <div id="statTotalBudget" class="kpi-value">₹0</div>
+        </div>
+      </div>
+
+      <!-- Analytics Row -->
+      <div class="dashboard-charts-grid">
+        <div class="glass-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold mb-0">Allocated vs Estimated Budget by Event</h5>
+            <span class="badge-ai">Live DB Analytics</span>
+          </div>
+          <div class="chart-container-md"><canvas id="budgetCompareChart"></canvas></div>
+        </div>
+        <div class="glass-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold mb-0">Event Category Distribution</h5>
+            <span class="badge-cyan">Distribution</span>
+          </div>
+          <div class="chart-container-md"><canvas id="categoryMixChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Activity Sections -->
+      <div class="dashboard-bottom-grid">
+        <div class="glass-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Recent Event Plans</h5>
+            <a href="/my-events" class="text-cyan fw-semibold">View All →</a>
+          </div>
+          <div id="recentEventsContainer" class="d-flex flex-column gap-3">
+            <div class="text-muted-custom">Loading your events...</div>
+          </div>
+        </div>
+        <div class="d-flex flex-column gap-4">
+          <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <h5 class="fw-bold mb-0">AI Agent Activity Status</h5>
+                <span id="statAgentStatus" class="badge-cyan">Not Executed Yet</span>
+              </div>
+              <a href="/agents" class="text-cyan fw-semibold">Monitor →</a>
+            </div>
+            <div id="recentAgentsContainer" class="d-flex flex-column gap-2">
+              <div class="text-muted-custom">No AI agent executions yet.</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">Latest Notifications</h5>
+              <div class="d-flex align-items-center gap-3">
+                <button type="button" id="dashMarkAllReadBtn" class="btn btn-link btn-sm p-0 text-muted-custom text-decoration-none d-none">Mark all read</button>
+                <a href="/notifications" class="text-cyan fw-semibold">All →</a>
+              </div>
+            </div>
+            <div id="recentNotifsContainer" class="d-flex flex-column gap-2">
+              <div class="text-muted-custom">No notifications yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/robot3d.js"></script>
+  <script>
+    let budgetChart, catChart;
+    let _dashInitialized = false;
+    let _isRefreshingDashboard = false;
+
+    async function refreshDashboard(silent = false) {
+      if (_isRefreshingDashboard) return;
+      _isRefreshingDashboard = true;
+      try {
+        const data = await apiFetch("/api/dashboard/summary");
+        const stats = data.stats || {};
+
+        document.getElementById("statTotalEvents").textContent = stats.total_events ?? 0;
+        document.getElementById("statUpcomingEvents").textContent = stats.upcoming_events ?? 0;
+        document.getElementById("statCompletedEvents").textContent = stats.completed_events ?? 0;
+        const defaultCurrency = (data.recent_events && data.recent_events[0] && data.recent_events[0].currency) || "INR";
+        document.getElementById("statTotalBudget").textContent = formatMoney(stats.total_estimated_budget || 0, defaultCurrency);
+        document.getElementById("statAgentStatus").textContent = stats.agent_execution_status || "Not Executed Yet";
+
+        const aiBadge = document.getElementById("aiModeBadge");
+        if (aiBadge && data.ai_status) {
+          aiBadge.textContent = `${data.ai_status.mode_label} (${data.ai_status.provider})`;
+        }
+
+        const navBadge = document.getElementById("navNotifBadge");
+        if (navBadge) {
+          const unread = Number(stats.unread_notifications || 0);
+          navBadge.textContent = unread;
+          navBadge.classList.toggle("d-none", unread <= 0);
+        }
+
+        // Recent Event Plans (each event displayed once with full details & progress)
+        const evContainer = document.getElementById("recentEventsContainer");
+        const recentEvents = data.recent_events || [];
+        if (!recentEvents.length) {
+          evContainer.innerHTML = `
+            <div class="p-4 text-center rounded-3" style="background:#F4F8FE;border:1px dashed var(--border-glass);">
+              <p class="fw-semibold mb-1">No events created yet</p>
+              <p class="small text-muted-custom mb-3">Create an event to start AI resource estimation, schedule planning, and budget analytics.</p>
+              <a href="/create-event" class="btn-ai-primary btn-sm">Create Your First Event</a>
+            </div>
+          `;
+        } else {
+          evContainer.innerHTML = recentEvents.map((ev) => {
+            const wf = ev.workflow || {};
+            const done = wf.completed_stages || 0;
+            const total = wf.total_stages || 1;
+            const pct = Math.round((done / total) * 100);
+            const dispStatus = ev.display_status || ev.status || "planned";
+            const payStatus = normalizePaymentStatus(ev.payment_status || ev.order_status || "Unpaid");
+            const continueUrl = wf.continue_url || `/create-event?event_id=${ev.id}`;
+            return `
+            <div class="p-3 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+              <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-2">
+                <div class="d-flex align-items-center gap-3">
+                  <img src="${getCategoryImage(ev.event_type)}" alt="${escapeHtml(ev.event_type)}" style="width:62px;height:48px;object-fit:cover;border-radius:10px;" />
+                  <div>
+                    <div class="fw-semibold">${escapeHtml(ev.title)}</div>
+                    <div class="small text-muted-custom">${escapeHtml(ev.event_type)} • ${escapeHtml(ev.event_date || "TBD")} • ${escapeHtml(ev.location || "TBD")} • ${ev.attendees} guests</div>
+                  </div>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <span class="status-pill status-${escapeHtml(dispStatus)}">${escapeHtml(dispStatus)}</span>
+                  <span class="status-pill ${paymentPillClass(payStatus)}">${escapeHtml(payStatus)}</span>
+                  <a href="/payment?event_id=${ev.id}" class="btn-ai-outline btn-sm">${payStatus === "Fully Paid" ? "Receipt" : "Pay Full Amount"}</a>
+                  <a href="${continueUrl}" class="btn-ai-primary btn-sm">Open Plan →</a>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-2 small text-muted-custom">
+                <div class="progress flex-grow-1" style="height:8px;background:rgba(148,163,184,0.15);">
+                  <div class="progress-bar" style="width:${pct}%;background:linear-gradient(90deg,var(--primary),var(--secondary));"></div>
+                </div>
+                <span>${done}/${total} steps (${pct}%)</span>
+              </div>
+            </div>`;
+          }).join("");
+        }
+
+        // AI Agent Activity Status (genuine DB records only)
+        const agContainer = document.getElementById("recentAgentsContainer");
+        const recentAgents = data.recent_agent_activity || [];
+        if (!recentAgents.length) {
+          agContainer.innerHTML = `
+            <div class="p-3 rounded-3 small text-muted-custom d-flex justify-content-between align-items-center gap-2" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+              <span>No AI agent executions yet.</span>
+              <a href="/agents" class="text-cyan fw-semibold">Execute AI Agents →</a>
+            </div>
+          `;
+        } else {
+          agContainer.innerHTML = recentAgents.slice(0, 6).map((ag) => `
+            <div class="p-2 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);">
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <div class="fw-semibold">${escapeHtml(ag.agent_name)} <span class="small text-muted-custom fw-normal">• ${escapeHtml(ag.event_title || "")}</span></div>
+                <span class="status-pill status-${escapeHtml(ag.status)}">${escapeHtml(ag.status)}</span>
+              </div>
+              <div class="small text-muted-custom mt-1">${escapeHtml(ag.summary || "Executed")}</div>
+              <div class="text-muted-custom" style="font-size:0.75rem;">Last Run: ${formatDateTime(ag.executed_at)} • ${ag.execution_time_ms || 0} ms</div>
+            </div>
+          `).join("");
+        }
+
+        // Latest Notifications (actual event/agent notifications only)
+        const nContainer = document.getElementById("recentNotifsContainer");
+        const notifs = data.notifications || [];
+        const markBtn = document.getElementById("dashMarkAllReadBtn");
+        if (markBtn) markBtn.classList.toggle("d-none", !notifs.some((n) => !n.is_read));
+        if (!notifs.length) {
+          nContainer.innerHTML = `<div class="p-3 rounded-3 small text-muted-custom" style="background:#F4F8FE;border:1px solid var(--border-glass);">No notifications yet.</div>`;
+        } else {
+          nContainer.innerHTML = notifs.slice(0, 5).map((n) => `
+            <div class="p-2 rounded-3" style="background:#F4F8FE;border:1px solid var(--border-glass);border-left:3px solid ${n.is_read ? "var(--border-glass)" : "var(--secondary)"};">
+              <div class="fw-semibold">${escapeHtml(n.title)}</div>
+              <div class="text-muted-custom" style="font-size:0.78rem;">${escapeHtml(n.message)}</div>
+            </div>
+          `).join("");
+        }
+
+        // Charts (update cleanly in place without flicker)
+        const series = data.event_budget_series || [];
+        const barLabels = series.length ? series.map((s) => s.title.slice(0, 16)) : ["No Events"];
+        const barAlloc = series.length ? series.map((s) => s.allocated) : [0];
+        const barEst = series.length ? series.map((s) => s.estimated) : [0];
+
+        if (budgetChart) {
+          budgetChart.data.labels = barLabels;
+          budgetChart.data.datasets[0].data = barAlloc;
+          budgetChart.data.datasets[1].data = barEst;
+          budgetChart.update(silent ? "none" : undefined);
+        } else {
+          budgetChart = new Chart(document.getElementById("budgetCompareChart"), {
+            type: "bar",
+            data: {
+              labels: barLabels,
+              datasets: [
+                { label: "Available Budget", data: barAlloc, backgroundColor: "rgba(6, 182, 212, 0.85)", borderRadius: 6 },
+                { label: "Estimated Cost", data: barEst, backgroundColor: "rgba(37, 99, 235, 0.92)", borderRadius: 6 },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: "#142D4E", font: { size: 14, weight: "600" } } } },
+              scales: {
+                x: { ticks: { color: "#475569", font: { size: 13 } }, grid: { color: "rgba(20,45,78,0.08)" } },
+                y: { ticks: { color: "#475569", font: { size: 13 } }, grid: { color: "rgba(20,45,78,0.08)" } },
+              },
+            },
+          });
+        }
+
+        const catEntries = Object.entries(data.category_distribution || {});
+        const catLabels = catEntries.length ? catEntries.map(([k]) => k) : ["No Events"];
+        const catValues = catEntries.length ? catEntries.map(([, v]) => v) : [0];
+        const catColors = catEntries.length ? ["#2563EB", "#06B6D4", "#0EA5E9", "#1D4ED8", "#38BDF8", "#102747"] : ["rgba(148,163,184,0.28)"];
+
+        if (catChart) {
+          catChart.data.labels = catLabels;
+          catChart.data.datasets[0].data = catValues;
+          catChart.data.datasets[0].backgroundColor = catColors;
+          catChart.update(silent ? "none" : undefined);
+        } else {
+          catChart = new Chart(document.getElementById("categoryMixChart"), {
+            type: "doughnut",
+            data: {
+              labels: catLabels,
+              datasets: [{ data: catValues, backgroundColor: catColors, borderWidth: 0 }],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: "bottom", labels: { color: "#142D4E", font: { size: 14 }, padding: 16 } } },
+            },
+          });
+        }
+
+        const syncBadge = document.getElementById("liveSyncBadge");
+        if (syncBadge) {
+          syncBadge.textContent = `Live DB • ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+        }
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        if (!silent) showToast(err.message || "Failed to refresh dashboard", "error");
+      } finally {
+        _isRefreshingDashboard = false;
+      }
+    }
+
+    async function loadDashboard() {
+      const user = await initAppShell("dashboard");
+      if (!user) return;
+      document.getElementById("welcomeUserName").textContent = user.full_name;
+      await refreshDashboard(false);
+
+      if (!_dashInitialized) {
+        _dashInitialized = true;
+        // Real-time cross-tab & window-focus auto-refresh (no manual page refresh needed)
+        if (_plannerSyncChannel) {
+          _plannerSyncChannel.addEventListener("message", () => refreshDashboard(true));
+        }
+        window.addEventListener("storage", (e) => {
+          if (e.key === "plannerSyncStamp") refreshDashboard(true);
+        });
+        window.addEventListener("focus", () => refreshDashboard(true));
+        window.addEventListener("pageshow", () => refreshDashboard(true));
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") refreshDashboard(true);
+        });
+        setInterval(() => {
+          if (document.visibilityState === "visible") refreshDashboard(true);
+        }, 8000);
+
+        const markBtn = document.getElementById("dashMarkAllReadBtn");
+        if (markBtn) {
+          markBtn.addEventListener("click", async () => {
+            await apiFetch("/api/notifications/read-all", { method: "PUT" });
+            await refreshDashboard(true);
+          });
+        }
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

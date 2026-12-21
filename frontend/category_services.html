@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catering, Decor &amp; Venues — Agentic AI Event Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body class="py-4">
+  <div class="ai-bg-canvas"><div class="ai-orb ai-orb-1"></div><div class="ai-orb ai-orb-2"></div></div>
+
+  <div class="container-fluid px-4 px-xl-5 position-relative" style="z-index:1;">
+    <div class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <a href="/" class="btn-ai-outline btn-sm">← Back to Home</a>
+        <div>
+          <h4 class="fw-bold mb-0">Catering, Decor &amp; Venues Planner</h4>
+          <div class="text-muted-custom">Focused hospitality, floral design &amp; convention hall booking plans</div>
+        </div>
+      </div>
+      <a href="/dashboard" class="btn-ai-outline btn-sm">Dashboard</a>
+    </div>
+
+    <div class="dashboard-bottom-grid mb-4">
+      <div class="glass-card p-4 p-lg-5">
+        <span class="badge-cyan mb-3 d-inline-block">Service Package Details</span>
+        <div id="catErrorBox" class="alert alert-danger d-none mb-3"></div>
+        <form id="servicesForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="serviceType">Type of Service Required *</label>
+              <select id="serviceType" class="form-select" required>
+                <option value="Full Package (Catering, Decor & Venue)">Full Package (Catering, Decor &amp; Venue)</option>
+                <option value="Catering Only">Catering Services Only</option>
+                <option value="Decoration Only">Decoration &amp; Floral Styling Only</option>
+                <option value="Venue Only">Venue &amp; Banquet Hall Only</option>
+                <option value="Catering & Decoration">Catering + Decoration Bundle</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="eventType">Event Type *</label>
+              <select id="eventType" class="form-select" required>
+                <option value="Conference">Conference / Seminar</option>
+                <option value="Wedding">Wedding / Reception</option>
+                <option value="Corporate Meeting">Corporate Gala / Dinner</option>
+                <option value="College Fest">College Celebration</option>
+                <option value="Birthday">Birthday / Family Gathering</option>
+                <option value="Charity Event">Charity Banquet</option>
+                <option value="Other">Other Event</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="eventDate">Event Date *</label>
+              <input type="date" id="eventDate" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="attendees">Number of Guests *</label>
+              <input type="number" id="attendees" class="form-control" min="1" value="200" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="durationHours">Duration (Hours)</label>
+              <input type="number" id="durationHours" class="form-control" min="1" step="0.5" value="5" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="budget">Budget (₹100 – ₹1,00,00,000) *</label>
+              <input type="number" id="budget" class="form-control" min="100" max="10000000" step="1" value="280000" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="currency">Currency</label>
+              <select id="currency" class="form-select">
+                <option value="INR">INR (₹)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="venueLocation">Venue Location *</label>
+              <input type="text" id="venueLocation" class="form-control" placeholder="e.g. Indiranagar, Bengaluru" required />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="foodPreferences">Food Preferences</label>
+              <input type="text" id="foodPreferences" class="form-control" placeholder="e.g. 100% Vegetarian &amp; Jain options, live South/North Indian buffet, dessert bar" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="decorationPreferences">Decoration Preferences</label>
+              <input type="text" id="decorationPreferences" class="form-control" placeholder="e.g. Minimalist floral centerpieces, warm chandeliers, welcome signage" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="additionalRequirements">Additional Requirements</label>
+              <textarea id="additionalRequirements" rows="2" class="form-control" placeholder="Valet parking, wheelchair access, eco-friendly cutlery, etc."></textarea>
+            </div>
+          </div>
+          <button type="submit" id="generatePlanBtn" class="btn-ai-primary mt-4 w-100">
+            <i data-lucide="sparkles" style="width:18px;"></i> Generate Event Plan
+          </button>
+        </form>
+      </div>
+
+      <div class="d-flex flex-column gap-4">
+        <div class="img-overlay-card glass-card" style="height:310px;">
+          <img src="/static/assets/images/catering-buffet.jpg" alt="Catering and Banquet" />
+          <div class="img-overlay-scrim">
+            <span class="badge-ai align-self-start mb-2">Hospitality &amp; Venue AI</span>
+            <h5 class="fw-bold mb-1">Focused Service Optimization</h5>
+            <span class="text-muted-custom">Budgets &amp; resources scoped accurately to your selected service package.</span>
+          </div>
+        </div>
+        <div class="glass-card p-4 flex-grow-1">
+          <h5 class="fw-bold mb-3">Why Use Service Mode?</h5>
+          <ul class="text-muted-custom ps-3 d-flex flex-column gap-2 mb-0">
+            <li>Allocates budget strictly to the services you selected (Catering, Decor, or Venue)</li>
+            <li>Calculates exact meal portions, chafing stations, tables &amp; floral kits</li>
+            <li>Includes setup/service timeline and seamless Payment checkout</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="generatedPlanDashboard" class="d-none"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/auth_gate.js"></script>
+  <script src="/assets/js/category_planner.js"></script>
+  <script>
+    initCategoryPage("catering-decor-venues", "servicesForm", () => ({
+      service_type: document.getElementById("serviceType").value,
+      event_type: document.getElementById("eventType").value,
+      event_date: document.getElementById("eventDate").value,
+      attendees: Number(document.getElementById("attendees").value),
+      duration_hours: Number(document.getElementById("durationHours").value),
+      budget: Number(document.getElementById("budget").value),
+      currency: document.getElementById("currency").value,
+      venue_location: document.getElementById("venueLocation").value.trim(),
+      food_preferences: document.getElementById("foodPreferences").value.trim(),
+      decoration_preferences: document.getElementById("decorationPreferences").value.trim(),
+      additional_requirements: document.getElementById("additionalRequirements").value.trim(),
+    }));
+  </script>
+</body>
+</html>
